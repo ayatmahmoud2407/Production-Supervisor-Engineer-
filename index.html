@@ -131,11 +131,11 @@
                 <nav id="nav-links" class="flex flex-col gap-1.5 p-3 sm:p-4 flex-1">
                     <button data-tab="dashboard" class="nav-btn active flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold bg-blue-600 text-white transition">
                         <i class="fa-solid fa-chart-pie w-5 text-center"></i>
-                        <span>لوحة التحكم والإحصائيات</span>
+                        <span>Dashboard</span>
                     </button>
                     <button data-tab="products" data-admin-only="true" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition">
                         <i class="fa-solid fa-box-open w-5 text-center"></i>
-                        <span>الأصناف والمنتجات التامة</span>
+                        <span>Products & Finished Goods</span>
                     </button>
                     <button data-tab="inbound" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition">
                         <i class="fa-solid fa-arrow-right-to-bracket w-5 text-center text-emerald-400"></i>
@@ -202,7 +202,7 @@
             <!-- حاوية الصفحات -->
             <div class="p-4 sm:p-6 flex-1 overflow-y-auto space-y-6">
 
-                <!-- 1. لوحة التحكم والإحصائيات (Dashboard) -->
+                <!-- 1. Dashboard (Dashboard) -->
                 <section id="tab-dashboard" class="tab-content space-y-6 fade-in">
                     <!-- بطاقات الإحصائيات -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -1241,8 +1241,8 @@
         // 4. التنقل بين التبويبات (Navigation)
         // ==========================================
         const pageMeta = {
-            dashboard: { title: 'لوحة التحكم والإحصائيات', subtitle: 'نظرة شاملة على أرصدة المنتجات التامة وحركة المخزن' },
-            products: { title: 'الأصناف والمنتجات التامة', subtitle: 'إدارة بيانات المنتجات، الأكواد، والحد الأدنى للمخزون' },
+            dashboard: { title: 'Dashboard', subtitle: 'نظرة شاملة على أرصدة المنتجات التامة وحركة المخزن' },
+            products: { title: 'Products & Finished Goods', subtitle: 'إدارة بيانات المنتجات، الأكواد، والحد الأدنى للمخزون' },
             inbound: { title: 'إذن إضافة (وارد إنتاج)', subtitle: 'تسجيل استلام منتجات تامة الصنع وإضافتها للأرصدة' },
             outbound: { title: 'إذن صرف (مبيعات / عملاء)', subtitle: 'صرف منتجات تامة من المخزن للعملاء والفروع' },
             transactions: { title: 'سجل حركات المخزن', subtitle: 'متابعة كافة أذون الإضافة والصرف بالتفصيل' },
