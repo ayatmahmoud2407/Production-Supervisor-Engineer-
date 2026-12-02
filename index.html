@@ -119,7 +119,7 @@
                     </div>
                     <div>
                         <h1 class="font-bold text-sm sm:text-base leading-tight">FGMS</h1>
-                        <span class="text-[11px] text-slate-400">Finished Goods Mangement System</span>
+                        <span class="text-[11px] text-slate-400">Finished Goods Management System</span>
                     </div>
                 </div>
                 <button id="mobile-menu-btn" aria-label="القائمة" class="md:hidden text-slate-200 hover:text-white bg-slate-800 hover:bg-slate-700 rounded-xl w-10 h-10 flex items-center justify-center transition">
@@ -139,19 +139,19 @@
                     </button>
                     <button data-tab="inbound" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition">
                         <i class="fa-solid fa-arrow-right-to-bracket w-5 text-center text-emerald-400"></i>
-                        <span>إذن إضافة (وارد إنتاج)</span>
+                        <span>Production Input</span>
                     </button>
                     <button data-tab="outbound" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition">
                         <i class="fa-solid fa-arrow-right-from-bracket w-5 text-center text-rose-400"></i>
-                        <span>إذن صرف (مبيعات / عملاء)</span>
+                        <span>Production Output</span>
                     </button>
                     <button data-tab="transactions" data-admin-only="true" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition">
                         <i class="fa-solid fa-clock-rotate-left w-5 text-center"></i>
-                        <span>سجل حركات المخزن</span>
+                        <span>FG Movement Log</span>
                     </button>
                     <button data-tab="admins" data-admin-only="true" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition">
                         <i class="fa-solid fa-users-gear w-5 text-center text-indigo-400"></i>
-                        <span>إدارة المسؤولين والموظفين</span>
+                        <span>User & Role Management</span>
                     </button>
                     <button data-tab="backup" data-admin-only="true" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition md:mt-auto">
                         <i class="fa-solid fa-cloud-arrow-up w-5 text-center text-amber-400"></i>
@@ -181,7 +181,7 @@
             <!-- الشريط العلوي -->
             <header class="bg-white border-b border-slate-200 px-4 sm:px-6 py-3.5 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
                 <div>
-                    <h2 id="page-title" class="text-lg sm:text-xl font-extrabold text-slate-800">لوحة التحكم والإحصائيات</h2>
+                    <h2 id="page-title" class="text-lg sm:text-xl font-extrabold text-slate-800">Dashboard</h2>
                     <p id="page-subtitle" class="text-xs text-slate-500 mt-0.5">نظرة شاملة على أرصدة المنتجات التامة وحركة المخزن</p>
                 </div>
                 <div class="flex items-center justify-between sm:justify-end gap-2">
@@ -303,7 +303,7 @@
                     </div>
                 </section>
 
-                <!-- 2. إدارة الأصناف والمنتجات التامة (Products) -->
+                <!-- 2. Products & Finished Goods (Products) -->
                 <section id="tab-products" class="tab-content hidden space-y-5 fade-in">
                     <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-wrap items-center justify-between gap-4 no-print">
                         <div class="flex flex-wrap items-center gap-3 flex-1 min-w-[260px]">
