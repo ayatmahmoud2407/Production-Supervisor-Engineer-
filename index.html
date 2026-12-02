@@ -613,15 +613,15 @@
                                     <i class="fa-solid fa-fire text-amber-500"></i>
                                     <span>إعدادات الربط السحابي (Firebase Config)</span>
                                 </h3>
-                                <p class="text-xs text-slate-500 mt-1">يمكنك إدخال كود <code class="bg-slate-100 px-1 rounded">firebaseConfig</code> في الكود مباشرة أو لصقه هنا لتفعيله فوراً على هذا المتصفح.</p>
+                                <p class="text-xs text-slate-500 mt-1">النظام مرتبط تلقائياً بمشروعك السحابي (<code class="bg-slate-100 px-1 rounded">order-system-26c71</code>). يمكنك تعديل الإعدادات أدناه عند الحاجة.</p>
                             </div>
                         </div>
                         <div class="space-y-3">
-                            <textarea id="custom-firebase-config" rows="5" placeholder='{"apiKey": "AIzaSy...", "authDomain": "your-app.firebaseapp.com", "projectId": "your-app", "storageBucket": "your-app.appspot.com", "messagingSenderId": "123456", "appId": "1:123456:web:abc"}' class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono text-left focus:outline-none focus:ring-2 focus:ring-blue-500" dir="ltr"></textarea>
+                            <textarea id="custom-firebase-config" rows="4" placeholder='{"apiKey": "...", "authDomain": "...", "projectId": "...", "storageBucket": "...", "messagingSenderId": "...", "appId": "..."}' class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono text-left focus:outline-none focus:ring-2 focus:ring-blue-500" dir="ltr"></textarea>
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <span class="text-[11px] text-slate-500">ملاحظة: تأكد من تفعيل Firestore Database و Anonymous Auth في لوحة تحكم Firebase.</span>
                                 <div class="flex flex-wrap gap-2">
-                                    <button type="button" onclick="clearCustomFirebaseConfig()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">العودة لإعدادات الكود</button>
+                                    <button type="button" onclick="clearCustomFirebaseConfig()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">استعادة الإعدادات المدمجة</button>
                                     <button type="button" onclick="saveCustomFirebaseConfig()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition shadow-sm">حفظ وتفعيل الإعدادات</button>
                                 </div>
                             </div>
@@ -836,24 +836,19 @@
         import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-        // =========================================================================
-        // 🟢 ضع إعدادات FIREBASE API & CONFIG الخاصة بك هنا لتفعيل الربط السحابي 🟢
-        // =========================================================================
-        const MY_FIREBASE_CONFIG = {
-            apiKey: "ضع_هنا_API_KEY_الخاص_بك",
-            authDomain: "ضع_هنا_AUTH_DOMAIN",
-            projectId: "ضع_هنا_PROJECT_ID",
-            storageBucket: "ضع_هنا_STORAGE_BUCKET",
-            messagingSenderId: "ضع_هنا_MESSAGING_SENDER_ID",
-            appId: "ضع_هنا_APP_ID"
+        // ==========================================
+        // 1. إعدادات Firebase المدمجة وإدارة قاعدة البيانات السحابية
+        // ==========================================
+        const BUILTIN_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyD2DSKOWAOgALzvmNIIb_Oj00OoLuFPDqw",
+            authDomain: "order-system-26c71.firebaseapp.com",
+            projectId: "order-system-26c71",
+            storageBucket: "order-system-26c71.firebasestorage.app",
+            messagingSenderId: "974299124203",
+            appId: "1:974299124203:web:821e75330a0b434addc9ae",
+            measurementId: "G-VRB1XY8PVE"
         };
-        // اسم معرف التطبيق في قاعدة البيانات (يمكنك تركه كما هو أو تغييره)
-        const MY_APP_ID = "finished-goods-online-app";
-        // =========================================================================
 
-        // ==========================================
-        // 1. إدارة قاعدة البيانات السحابية (Firebase Firestore)
-        // ==========================================
         const DEFAULT_USERS = [
             { id: 'u_admin', fullName: 'المدير الرئيسي', username: 'admin', password: '123456', role: 'admin' },
             { id: 'u_staff', fullName: 'موظف المخزن', username: 'staff', password: '123456', role: 'staff' }
@@ -909,13 +904,12 @@
         }
 
         function resolveFirebaseConfig() {
-            // 1. التحقق من وجود إعدادات محفوظة يدوياً من داخل واجهة النظام
+            const cfgEl = document.getElementById('custom-firebase-config');
             const customRaw = localStorage.getItem('custom_fg_firebase_config');
             if (customRaw) {
                 try {
                     const parsed = JSON.parse(customRaw);
                     if (parsed && parsed.apiKey && parsed.projectId) {
-                        const cfgEl = document.getElementById('custom-firebase-config');
                         if (cfgEl) cfgEl.value = JSON.stringify(parsed, null, 2);
                         return parsed;
                     }
@@ -923,26 +917,8 @@
                     console.warn('Invalid custom firebase config');
                 }
             }
-
-            // 2. التحقق من الإعدادات المكتوبة مباشرة في الكود (MY_FIREBASE_CONFIG)
-            if (
-                MY_FIREBASE_CONFIG &&
-                MY_FIREBASE_CONFIG.apiKey &&
-                !MY_FIREBASE_CONFIG.apiKey.includes('ضع_هنا') &&
-                MY_FIREBASE_CONFIG.projectId &&
-                !MY_FIREBASE_CONFIG.projectId.includes('ضع_هنا')
-            ) {
-                const cfgEl = document.getElementById('custom-firebase-config');
-                if (cfgEl) cfgEl.value = JSON.stringify(MY_FIREBASE_CONFIG, null, 2);
-                return MY_FIREBASE_CONFIG;
-            }
-
-            // 3. التحقق من إعدادات البيئة الافتراضية إن وجدت
-            if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-                return JSON.parse(__firebase_config);
-            }
-
-            return null;
+            if (cfgEl) cfgEl.value = JSON.stringify(BUILTIN_FIREBASE_CONFIG, null, 2);
+            return BUILTIN_FIREBASE_CONFIG;
         }
 
         function updateCloudStatus(connected, label) {
@@ -962,7 +938,6 @@
             const firebaseConfig = resolveFirebaseConfig();
             if (!firebaseConfig) {
                 updateCloudStatus(false, 'أدخل إعدادات Firebase');
-                showToast('يرجى إدخال بيانات MY_FIREBASE_CONFIG في الكود أو من تبويب الربط السحابي', 'warning');
                 return;
             }
 
@@ -971,16 +946,13 @@
                 const auth = getAuth(app);
                 firestoreDb = getFirestore(app);
 
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    await signInWithCustomToken(auth, __initial_auth_token);
-                } else {
-                    await signInAnonymously(auth);
-                }
+                // تسجيل الدخول المجهول مباشرة مع مشروع Firebase الخاص بك
+                await signInAnonymously(auth);
 
                 const user = auth.currentUser;
                 if (!user) return;
 
-                const appId = typeof __app_id !== 'undefined' ? __app_id : MY_APP_ID;
+                const appId = typeof __app_id !== 'undefined' ? __app_id : 'finished-goods-online-app';
                 stateDocRef = doc(firestoreDb, 'artifacts', appId, 'public', 'data', 'warehouse_state', 'main');
 
                 onSnapshot(stateDocRef, async (snap) => {
@@ -994,18 +966,17 @@
                     } else {
                         await setDoc(stateDocRef, db);
                     }
-                    updateCloudStatus(true, 'متصل سحابياً (Online)');
+                    updateCloudStatus(true, 'متصل سحابياً (Live)');
                     populateProductSelects();
                     refreshAllViews();
                 }, (error) => {
                     console.error('Firestore error:', error);
                     updateCloudStatus(false, 'خطأ في صلاحيات السحابة');
-                    showToast('تعذر الاتصال بـ Firestore، تأكد من قواعد الأمان (Rules) وتفعيل Anonymous Auth', 'error');
+                    showToast('تعذر الاتصال بـ Firestore، تأكد من قواعد الأمان أو الإعدادات', 'error');
                 });
             } catch (err) {
                 console.error('Firebase Init Error:', err);
                 updateCloudStatus(false, 'فشل تهيئة Firebase');
-                showToast('تأكد من صحة بيانات API Key و Config في الكود', 'error');
             }
         }
 
@@ -1049,7 +1020,7 @@
 
         window.clearCustomFirebaseConfig = function() {
             localStorage.removeItem('custom_fg_firebase_config');
-            showToast('تمت العودة للإعدادات المكتوبة في الكود');
+            showToast('تمت استعادة إعدادات Firebase المدمجة (order-system-26c71)');
             setTimeout(() => location.reload(), 800);
         };
 
