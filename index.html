@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FGMS</title>
+    <title>نظام إدارة مخازن المنتجات التامة (أونلاين)</title>
     <!-- خط Cairo من Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -108,68 +108,73 @@
     </div>
 
     <!-- الهيكل الرئيسي للتطبيق -->
-    <div class="min-h-screen flex flex-col md:flex-row">
+    <div class="min-h-screen flex flex-col md:flex-row relative">
 
-        <!-- القائمة الجانبية (Sidebar) -->
-        <aside class="w-full md:w-72 bg-slate-900 text-white flex flex-col shrink-0 no-print">
-            <div class="p-4 sm:p-5 border-b border-slate-800 flex items-center justify-between">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center text-xl shadow-lg shadow-blue-600/30 shrink-0">
+        <!-- خلفية معتمة عند فتح القائمة في الشاشات الصغيرة -->
+        <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-30 hidden md:hidden transition-opacity no-print"></div>
+
+        <!-- القائمة الجانبية (Sidebar) ثابتة وقابلة للإظهار والإخفاء -->
+        <aside id="main-sidebar" class="fixed md:sticky top-0 right-0 h-screen w-72 bg-[#111927] text-white flex flex-col shrink-0 z-40 transition-all duration-300 ease-in-out translate-x-full md:translate-x-0 border-l border-slate-800/80 shadow-2xl md:shadow-none no-print">
+            <!-- رأس القائمة الجانبية -->
+            <div class="p-5 border-b border-slate-800/90 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3.5 min-w-0">
+                    <div class="w-11 h-11 rounded-xl bg-blue-600 flex items-center justify-center text-xl shadow-lg shadow-blue-600/30 shrink-0">
                         <i class="fa-solid fa-boxes-stacked"></i>
                     </div>
-                    <div>
-                        <h1 class="font-bold text-sm sm:text-base leading-tight">FGMS</h1>
-                        <span class="text-[11px] text-slate-400">Finished Goods Management System</span>
+                    <div class="min-w-0">
+                        <h1 class="font-extrabold text-[15px] leading-tight text-white truncate">FGMS</h1>
+                        <span class="text-[11px] font-medium text-slate-400 block mt-0.5 tracking-wide">Finished Goods Management System</span>
                     </div>
                 </div>
-                <button id="mobile-menu-btn" aria-label="القائمة" class="md:hidden text-slate-200 hover:text-white bg-slate-800 hover:bg-slate-700 rounded-xl w-10 h-10 flex items-center justify-center transition">
-                    <i class="fa-solid fa-bars text-lg"></i>
+                <button type="button" onclick="toggleSidebar(false)" aria-label="إغلاق القائمة" class="md:hidden text-slate-400 hover:text-white bg-slate-800/80 hover:bg-slate-700 rounded-xl w-9 h-9 flex items-center justify-center transition shrink-0">
+                    <i class="fa-solid fa-xmark text-base"></i>
                 </button>
             </div>
 
-            <div id="mobile-drawer" class="hidden md:flex flex-col flex-1 justify-between bg-slate-900 border-b md:border-b-0 border-slate-800">
-                <nav id="nav-links" class="flex flex-col gap-1.5 p-3 sm:p-4 flex-1">
-                    <button data-tab="dashboard" class="nav-btn active flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold bg-blue-600 text-white transition">
-                        <i class="fa-solid fa-chart-pie w-5 text-center"></i>
+            <div id="mobile-drawer" class="flex flex-col flex-1 justify-between overflow-y-auto">
+                <nav id="nav-links" class="flex flex-col gap-2 p-4 flex-1">
+                    <button data-tab="dashboard" class="nav-btn active flex items-center gap-3.5 px-4 py-3 rounded-xl text-[13px] font-bold bg-blue-600 text-white shadow-md shadow-blue-600/20 transition">
+                        <i class="fa-solid fa-chart-pie w-5 text-center text-sm"></i>
                         <span>Dashboard</span>
                     </button>
-                    <button data-tab="products" data-admin-only="true" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition">
-                        <i class="fa-solid fa-box-open w-5 text-center"></i>
+                    <button data-tab="products" data-admin-only="true" class="nav-btn flex items-center gap-3.5 px-4 py-3 rounded-xl text-[13px] font-bold text-slate-300 hover:bg-slate-800/80 hover:text-white transition">
+                        <i class="fa-solid fa-box-open w-5 text-center text-sm"></i>
                         <span>Products & Finished Goods</span>
                     </button>
-                    <button data-tab="inbound" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition">
-                        <i class="fa-solid fa-arrow-right-to-bracket w-5 text-center text-emerald-400"></i>
+                    <button data-tab="inbound" class="nav-btn flex items-center gap-3.5 px-4 py-3 rounded-xl text-[13px] font-bold text-slate-300 hover:bg-slate-800/80 hover:text-white transition">
+                        <i class="fa-solid fa-arrow-right-to-bracket w-5 text-center text-sm text-emerald-400"></i>
                         <span>Production Input</span>
                     </button>
-                    <button data-tab="outbound" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition">
-                        <i class="fa-solid fa-arrow-right-from-bracket w-5 text-center text-rose-400"></i>
+                    <button data-tab="outbound" class="nav-btn flex items-center gap-3.5 px-4 py-3 rounded-xl text-[13px] font-bold text-slate-300 hover:bg-slate-800/80 hover:text-white transition">
+                        <i class="fa-solid fa-arrow-right-from-bracket w-5 text-center text-sm text-rose-400"></i>
                         <span>Production Output</span>
                     </button>
-                    <button data-tab="transactions" data-admin-only="true" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition">
-                        <i class="fa-solid fa-clock-rotate-left w-5 text-center"></i>
+                    <button data-tab="transactions" data-admin-only="true" class="nav-btn flex items-center gap-3.5 px-4 py-3 rounded-xl text-[13px] font-bold text-slate-300 hover:bg-slate-800/80 hover:text-white transition">
+                        <i class="fa-solid fa-clock-rotate-left w-5 text-center text-sm"></i>
                         <span>FG Movement Log</span>
                     </button>
-                    <button data-tab="admins" data-admin-only="true" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition">
-                        <i class="fa-solid fa-users-gear w-5 text-center text-indigo-400"></i>
+                    <button data-tab="admins" data-admin-only="true" class="nav-btn flex items-center gap-3.5 px-4 py-3 rounded-xl text-[13px] font-bold text-slate-300 hover:bg-slate-800/80 hover:text-white transition">
+                        <i class="fa-solid fa-users-gear w-5 text-center text-sm text-indigo-400"></i>
                         <span>User & Role Management</span>
                     </button>
-                    <button data-tab="backup" data-admin-only="true" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition md:mt-auto">
-                        <i class="fa-solid fa-cloud-arrow-up w-5 text-center text-amber-400"></i>
+                    <button data-tab="backup" data-admin-only="true" class="nav-btn flex items-center gap-3.5 px-4 py-3 rounded-xl text-[13px] font-bold text-slate-300 hover:bg-slate-800/80 hover:text-white transition mt-auto">
+                        <i class="fa-solid fa-cloud-arrow-up w-5 text-center text-sm text-amber-400"></i>
                         <span>الربط السحابي والنسخ</span>
                     </button>
                 </nav>
 
-                <div class="p-3 sm:p-4 border-t border-slate-800 space-y-2.5">
-                    <div class="flex items-center justify-between text-xs bg-slate-800/80 px-3 py-2.5 rounded-xl">
-                        <div class="flex items-center gap-2">
+                <!-- تذييل القائمة الجانبية -->
+                <div class="p-4 border-t border-slate-800/90 space-y-3 bg-[#0e1522]">
+                    <div class="flex items-center justify-between text-xs bg-[#182234] border border-slate-800 px-3.5 py-2.5 rounded-xl">
+                        <div class="flex items-center gap-2 min-w-0">
                             <span id="cloud-status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
-                            <span id="cloud-status-text" class="text-slate-300 font-semibold truncate">جاري الاتصال...</span>
+                            <span id="cloud-status-text" class="text-slate-200 font-bold truncate">متصل سحابياً (Live)</span>
                         </div>
-                        <span id="current-role-badge" class="px-2 py-0.5 rounded bg-blue-600/30 text-blue-300 font-bold text-[10px] shrink-0">مدير</span>
+                        <span id="current-role-badge" class="px-2.5 py-0.5 rounded-md bg-blue-600/25 text-blue-300 font-bold text-[11px] shrink-0">مدير النظام</span>
                     </div>
-                    <button onclick="logoutUser()" class="w-full py-2.5 px-3 rounded-xl bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white text-xs font-bold transition flex items-center justify-center gap-2">
+                    <button onclick="logoutUser()" class="w-full py-2.5 px-3.5 rounded-xl bg-[#2a1b24] hover:bg-rose-600 border border-rose-500/20 text-rose-300 hover:text-white text-xs font-bold transition flex items-center justify-center gap-2">
                         <i class="fa-solid fa-arrow-right-from-bracket"></i>
-                        <span class="truncate">تسجيل الخروج (<span id="current-user-display">المدير</span>)</span>
+                        <span class="truncate">تسجيل الخروج (<span id="current-user-display">المدير الرئيسي</span>)</span>
                     </button>
                 </div>
             </div>
@@ -179,10 +184,15 @@
         <main class="flex-1 flex flex-col min-w-0 print-full">
 
             <!-- الشريط العلوي -->
-            <header class="bg-white border-b border-slate-200 px-4 sm:px-6 py-3.5 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
-                <div>
-                    <h2 id="page-title" class="text-lg sm:text-xl font-extrabold text-slate-800">Dashboard</h2>
-                    <p id="page-subtitle" class="text-xs text-slate-500 mt-0.5">نظرة شاملة على أرصدة المنتجات التامة وحركة المخزن</p>
+            <header class="sticky top-0 z-20 bg-white/95 backdrop-blur-xs border-b border-slate-200 px-4 sm:px-6 py-3.5 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
+                <div class="flex items-center gap-3">
+                    <button type="button" id="sidebar-toggle-btn" onclick="toggleSidebar()" title="إظهار / إخفاء القائمة الجانبية" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-blue-600 text-slate-700 hover:text-white border border-slate-200/80 flex items-center justify-center transition shadow-xs shrink-0">
+                        <i class="fa-solid fa-bars-staggered text-base"></i>
+                    </button>
+                    <div>
+                        <h2 id="page-title" class="text-lg sm:text-xl font-extrabold text-slate-800">Dashboard</h2>
+                        <p id="page-subtitle" class="text-xs text-slate-500 mt-0.5">نظرة شاملة على أرصدة المنتجات التامة وحركة المخزن</p>
+                    </div>
                 </div>
                 <div class="flex items-center justify-between sm:justify-end gap-2">
                     <span id="current-date" class="text-[11px] sm:text-xs font-semibold bg-slate-100 text-slate-600 px-3 py-2 rounded-xl hidden lg:inline-block"></span>
@@ -202,7 +212,7 @@
             <!-- حاوية الصفحات -->
             <div class="p-4 sm:p-6 flex-1 overflow-y-auto space-y-6">
 
-                <!-- 1. Dashboard (Dashboard) -->
+                <!-- 1. لوحة التحكم والإحصائيات (Dashboard) -->
                 <section id="tab-dashboard" class="tab-content space-y-6 fade-in">
                     <!-- بطاقات الإحصائيات -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -238,45 +248,70 @@
 
                         <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
                             <div>
-                                <p class="text-xs font-bold text-slate-400">أصناف وصلت للحد الأدنى</p>
-                                <h3 id="stat-low-stock" class="text-2xl font-extrabold text-rose-600 mt-1">0</h3>
+                                <p class="text-xs font-bold text-slate-400">إجمالي الحركات المسجلة</p>
+                                <h3 id="stat-total-tx-count" class="text-2xl font-extrabold text-amber-600 mt-1">0</h3>
                             </div>
-                            <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center text-xl">
-                                <i class="fa-solid fa-bell"></i>
+                            <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl">
+                                <i class="fa-solid fa-right-left"></i>
                             </div>
                         </div>
                     </div>
 
-                    <!-- تنبيهات النواقص + أحدث الحركات -->
-                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                        <!-- تنبيهات الحد الأدنى -->
-                        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
-                            <div class="p-4 border-b border-slate-100 flex items-center justify-between">
-                                <h3 class="font-bold text-sm text-slate-800 flex items-center gap-2">
-                                    <i class="fa-solid fa-triangle-exclamation text-amber-500"></i>
-                                    <span>تنبيهات انخفاض الرصيد (الحد الأدنى)</span>
-                                </h3>
-                                <span id="low-stock-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700">0</span>
+                    <!-- إحصائيات الوارد والمنصرف لحركات اليوم (مع إمكانية البحث لأي يوم) + أحدث الحركات -->
+                    <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+                        <div class="xl:col-span-2 bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden flex flex-col">
+                            <div class="p-4 border-b border-slate-100 flex flex-col gap-3">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <h3 class="font-bold text-sm text-slate-800 flex items-center gap-2">
+                                        <i class="fa-solid fa-chart-column text-blue-600"></i>
+                                        <span id="dash-stats-heading">إحصائيات الوارد والمنصرف لحركات اليوم</span>
+                                    </h3>
+                                    <div class="flex items-center gap-2">
+                                        <span id="dash-period-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">حركات اليوم</span>
+                                        <span id="model-stats-count-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-700">0 موديل</span>
+                                    </div>
+                                </div>
+
+                                <!-- شريط البحث بالصنف وفلتر التاريخ (مضبوط افتراضياً على اليوم ويمكن تغييره لأي يوم أو فترة) -->
+                                <div class="flex flex-wrap items-center gap-2.5 pt-1 no-print">
+                                    <div class="relative flex-1 min-w-[200px]">
+                                        <i class="fa-solid fa-magnifying-glass absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                                        <input type="text" id="dash-model-search" placeholder="بحث باسم الموديل أو الكود (SKU)..." class="w-full pr-8 pl-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    </div>
+                                    <div class="flex flex-wrap items-center gap-1.5 bg-slate-50 px-2.5 py-1.5 rounded-xl border border-slate-200">
+                                        <i class="fa-regular fa-calendar text-slate-400 text-xs ml-1"></i>
+                                        <span class="text-[11px] font-bold text-slate-500">من:</span>
+                                        <input type="date" id="dash-date-from" title="تاريخ البداية" class="bg-transparent text-xs font-semibold text-slate-700 focus:outline-none">
+                                        <span class="text-[11px] font-bold text-slate-500">إلى:</span>
+                                        <input type="date" id="dash-date-to" title="تاريخ النهاية" class="bg-transparent text-xs font-semibold text-slate-700 focus:outline-none">
+                                        <button type="button" id="dash-today-btn" title="العودة لحركات اليوم" class="px-2 py-0.5 rounded-md bg-blue-100 hover:bg-blue-600 text-blue-700 hover:text-white text-[11px] font-bold transition">اليوم</button>
+                                        <button type="button" id="dash-all-dates-btn" title="عرض كل الأيام" class="px-2 py-0.5 rounded-md bg-slate-200 hover:bg-slate-700 text-slate-700 hover:text-white text-[11px] font-bold transition">الكل</button>
+                                    </div>
+                                </div>
                             </div>
-                            <div class="p-4 overflow-x-auto">
-                                <table class="w-full text-right text-xs">
-                                    <thead>
-                                        <tr class="text-slate-400 border-b border-slate-100">
+
+                            <div class="p-4 overflow-x-auto max-h-[420px] overflow-y-auto">
+                                <table class="w-full text-right text-xs min-w-[440px]">
+                                    <thead class="sticky top-0 bg-white">
+                                        <tr class="text-slate-500 border-b border-slate-200">
                                             <th class="pb-2.5 font-bold">كود الصنف</th>
-                                            <th class="pb-2.5 font-bold">اسم المنتج</th>
-                                            <th class="pb-2.5 font-bold">الرصيد الحالي</th>
-                                            <th class="pb-2.5 font-bold">الحد الأدنى</th>
+                                            <th class="pb-2.5 font-bold">اسم الموديل / المنتج</th>
+                                            <th class="pb-2.5 font-bold text-emerald-700">إجمالي الوارد (+)</th>
+                                            <th class="pb-2.5 font-bold text-rose-700">إجمالي المنصرف (-)</th>
                                         </tr>
                                     </thead>
-                                    <tbody id="dashboard-low-stock-body" class="divide-y divide-slate-100">
+                                    <tbody id="dashboard-model-stats-body" class="divide-y divide-slate-100">
                                         <!-- يتم التعبئة تلقائياً -->
                                     </tbody>
+                                    <tfoot id="dashboard-model-stats-foot" class="bg-slate-50 font-extrabold text-xs border-t-2 border-slate-200">
+                                        <!-- إجماليات الفلتر -->
+                                    </tfoot>
                                 </table>
                             </div>
                         </div>
 
                         <!-- أحدث 5 حركات -->
-                        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden flex flex-col">
                             <div class="p-4 border-b border-slate-100 flex items-center justify-between">
                                 <h3 class="font-bold text-sm text-slate-800 flex items-center gap-2">
                                     <i class="fa-solid fa-clock-rotate-left text-blue-600"></i>
@@ -303,7 +338,7 @@
                     </div>
                 </section>
 
-                <!-- 2. Products & Finished Goods (Products) -->
+                <!-- 2. إدارة الأصناف والمنتجات التامة (Products) -->
                 <section id="tab-products" class="tab-content hidden space-y-5 fade-in">
                     <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-wrap items-center justify-between gap-4 no-print">
                         <div class="flex flex-wrap items-center gap-3 flex-1 min-w-[260px]">
@@ -334,7 +369,7 @@
 
                     <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
                         <div class="overflow-x-auto">
-                            <table class="w-full text-right text-sm">
+                            <table class="w-full text-right text-sm min-w-[1060px]">
                                 <thead class="bg-slate-50 text-slate-600 text-xs font-bold border-b border-slate-200">
                                     <tr>
                                         <th class="px-4 py-3.5">الكود (SKU)</th>
@@ -342,14 +377,63 @@
                                         <th class="px-4 py-3.5">الفئة</th>
                                         <th class="px-4 py-3.5">الوحدة</th>
                                         <th class="px-4 py-3.5">سعر الوحدة</th>
-                                        <th class="px-4 py-3.5">الرصيد المتوفر <i class="fa-solid fa-arrow-down-wide-short text-blue-600 mr-1" title="مرتب تنازلياً"></i></th>
+                                        <th class="px-4 py-3.5 text-amber-700">الرصيد الافتتاحي</th>
+                                        <th class="px-4 py-3.5 text-emerald-700">إجمالي الوارد (+)</th>
+                                        <th class="px-4 py-3.5 text-rose-700">إجمالي المنصرف (-)</th>
+                                        <th class="px-4 py-3.5 text-blue-700">الباقي من الرصيد <i class="fa-solid fa-arrow-down-wide-short text-blue-600 mr-1" title="مرتب تنازلياً"></i></th>
                                         <th class="px-4 py-3.5">الحالة</th>
                                         <th class="px-4 py-3.5 text-center no-print">إجراءات</th>
+                                    </tr>
+                                    <!-- صف الفلاتر لكل عمود في جدول الأصناف -->
+                                    <tr class="bg-slate-100/80 border-t border-slate-200/80 no-print">
+                                        <th class="px-2 py-2">
+                                            <input type="text" id="col-prod-sku" placeholder="فلتر الكود..." class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-[11px] font-normal text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                                        </th>
+                                        <th class="px-2 py-2">
+                                            <input type="text" id="col-prod-name" placeholder="فلتر الاسم..." class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-[11px] font-normal text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                                        </th>
+                                        <th class="px-2 py-2">
+                                            <input type="text" id="col-prod-category" placeholder="فلتر الفئة..." class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-[11px] font-normal text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                                        </th>
+                                        <th class="px-2 py-2">
+                                            <input type="text" id="col-prod-unit" placeholder="الوحدة..." class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-[11px] font-normal text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                                        </th>
+                                        <th class="px-2 py-2">
+                                            <input type="text" id="col-prod-price" placeholder="السعر..." class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-[11px] font-normal text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                                        </th>
+                                        <th class="px-2 py-2">
+                                            <input type="text" id="col-prod-opening" placeholder="الافتتاحي..." class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-[11px] font-normal text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                                        </th>
+                                        <th class="px-2 py-2">
+                                            <input type="text" id="col-prod-in" placeholder="الوارد..." class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-[11px] font-normal text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                                        </th>
+                                        <th class="px-2 py-2">
+                                            <input type="text" id="col-prod-out" placeholder="المنصرف..." class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-[11px] font-normal text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                                        </th>
+                                        <th class="px-2 py-2">
+                                            <input type="text" id="col-prod-stock" placeholder="الباقي..." class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-[11px] font-normal text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                                        </th>
+                                        <th class="px-2 py-2">
+                                            <select id="col-prod-status" class="w-full px-2 py-1.5 bg-white border border-slate-200 rounded-lg text-[11px] font-semibold text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                                                <option value="all">الكل</option>
+                                                <option value="available">متوفر</option>
+                                                <option value="low">منخفض</option>
+                                                <option value="zero">نفد الرصيد</option>
+                                            </select>
+                                        </th>
+                                        <th class="px-2 py-2 text-center">
+                                            <button type="button" id="reset-prod-col-filters" title="مسح فلاتر الأعمدة" class="px-2.5 py-1.5 rounded-lg bg-slate-200/80 hover:bg-rose-100 text-slate-600 hover:text-rose-600 text-[11px] font-bold transition">
+                                                <i class="fa-solid fa-filter-circle-xmark"></i>
+                                            </button>
+                                        </th>
                                     </tr>
                                 </thead>
                                 <tbody id="products-table-body" class="divide-y divide-slate-100">
                                     <!-- يتم التعبئة تلقائياً -->
                                 </tbody>
+                                <tfoot id="products-table-foot" class="bg-slate-50 font-extrabold text-xs border-t-2 border-slate-200">
+                                    <!-- إجماليات الجدول -->
+                                </tfoot>
                             </table>
                         </div>
                     </div>
@@ -495,9 +579,56 @@
 
                 <!-- 5. سجل حركات المخزن (Transactions Log) -->
                 <section id="tab-transactions" class="tab-content hidden space-y-5 fade-in">
+                    <!-- لوحة إحصائيات تفاعلية تتغير مع الفلاتر -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+                            <div>
+                                <p class="text-xs font-bold text-slate-400">إجمالي الوارد (حسب الفلتر)</p>
+                                <h3 id="tx-stat-inbound" class="text-xl font-extrabold text-emerald-600 mt-1">0</h3>
+                                <span id="tx-stat-in-count" class="text-[11px] text-slate-400 font-semibold">0 إذن إضافة</span>
+                            </div>
+                            <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg">
+                                <i class="fa-solid fa-arrow-down-long"></i>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+                            <div>
+                                <p class="text-xs font-bold text-slate-400">إجمالي المنصرف (حسب الفلتر)</p>
+                                <h3 id="tx-stat-outbound" class="text-xl font-extrabold text-rose-600 mt-1">0</h3>
+                                <span id="tx-stat-out-count" class="text-[11px] text-slate-400 font-semibold">0 إذن صرف</span>
+                            </div>
+                            <div class="w-11 h-11 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center text-lg">
+                                <i class="fa-solid fa-arrow-up-long"></i>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+                            <div>
+                                <p class="text-xs font-bold text-slate-400">صافي الحركة (الوارد - المنصرف)</p>
+                                <h3 id="tx-stat-net" class="text-xl font-extrabold text-blue-600 mt-1">0</h3>
+                                <span class="text-[11px] text-slate-400 font-semibold">وحدة صافية</span>
+                            </div>
+                            <div class="w-11 h-11 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-lg">
+                                <i class="fa-solid fa-scale-balanced"></i>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+                            <div>
+                                <p class="text-xs font-bold text-slate-400">عدد الحركات المطابقة</p>
+                                <h3 id="tx-stat-total-count" class="text-xl font-extrabold text-slate-800 mt-1">0</h3>
+                                <span class="text-[11px] text-slate-400 font-semibold">حركة مخزنية</span>
+                            </div>
+                            <div class="w-11 h-11 rounded-2xl bg-slate-100 text-slate-700 flex items-center justify-center text-lg">
+                                <i class="fa-solid fa-list-check"></i>
+                            </div>
+                        </div>
+                    </div>
+
                     <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-wrap items-center justify-between gap-4 no-print">
                         <div class="flex flex-wrap items-center gap-3 flex-1">
-                            <div class="relative flex-1 max-w-sm">
+                            <div class="relative flex-1 min-w-[200px] max-w-sm">
                                 <i class="fa-solid fa-magnifying-glass absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
                                 <input type="text" id="tx-search" placeholder="بحث برقم الإذن، المنتج، العميل..." class="w-full pr-9 pl-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-blue-500">
                             </div>
@@ -506,15 +637,35 @@
                                 <option value="in">أذون الإضافة فقط (+)</option>
                                 <option value="out">أذون الصرف فقط (-)</option>
                             </select>
+                            <!-- فلتر البحث بالتاريخ خلال مدة محددة -->
+                            <div class="flex flex-wrap items-center gap-2 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200">
+                                <span class="text-[11px] font-bold text-slate-500">من:</span>
+                                <input type="date" id="tx-date-from" title="تاريخ البداية" class="bg-transparent text-xs font-semibold text-slate-700 focus:outline-none">
+                                <span class="text-[11px] font-bold text-slate-500">إلى:</span>
+                                <input type="date" id="tx-date-to" title="تاريخ النهاية" class="bg-transparent text-xs font-semibold text-slate-700 focus:outline-none">
+                                <button type="button" id="tx-clear-dates" title="مسح فلتر التاريخ" class="hidden text-rose-500 hover:text-rose-700 text-xs px-1 transition">
+                                    <i class="fa-solid fa-circle-xmark"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <!-- زر حذف الحركات المحددة -->
+                        <div class="flex items-center gap-2">
+                            <button type="button" id="bulk-delete-tx-btn" onclick="deleteSelectedTransactions()" class="hidden px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold flex items-center gap-2 transition shadow-sm">
+                                <i class="fa-solid fa-trash-can"></i>
+                                <span>حذف المحدد (<span id="selected-tx-count">0</span>)</span>
+                            </button>
                         </div>
                     </div>
 
                     <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
                         <div class="overflow-x-auto">
-                            <table class="w-full text-right text-sm min-w-[780px]">
+                            <table class="w-full text-right text-sm min-w-[840px]">
                                 <thead class="bg-slate-50 text-slate-600 text-xs font-bold border-b border-slate-200">
                                     <tr>
-                                        <th class="px-4 py-3.5">رقم الإذن</th>
+                                        <th class="px-3 py-3.5 text-center w-10 no-print">
+                                            <input type="checkbox" id="tx-select-all" title="تحديد الكل في الصفحة الحالية" class="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer">
+                                        </th>
+                                        <th class="px-4 py-3.5">رقم الإذن <i class="fa-solid fa-arrow-down-wide-short text-blue-600 mr-1" title="مرتب تنازلياً"></i></th>
                                         <th class="px-4 py-3.5">التاريخ</th>
                                         <th class="px-4 py-3.5">نوع الحركة</th>
                                         <th class="px-4 py-3.5">الصنف</th>
@@ -524,11 +675,61 @@
                                         <th class="px-4 py-3.5">ملاحظات</th>
                                         <th class="px-4 py-3.5 text-center no-print">إجراءات</th>
                                     </tr>
+                                    <!-- صف الفلاتر لكل عمود في سجل حركات المخزن -->
+                                    <tr class="bg-slate-100/80 border-t border-slate-200/80 no-print">
+                                        <th class="px-2 py-2 text-center"></th>
+                                        <th class="px-2 py-2">
+                                            <input type="text" id="col-tx-ref" placeholder="رقم الإذن..." class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-[11px] font-normal text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                                        </th>
+                                        <th class="px-2 py-2">
+                                            <input type="text" id="col-tx-date" placeholder="التاريخ..." class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-[11px] font-normal text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                                        </th>
+                                        <th class="px-2 py-2">
+                                            <select id="col-tx-type" class="w-full px-2 py-1.5 bg-white border border-slate-200 rounded-lg text-[11px] font-semibold text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                                                <option value="all">الكل</option>
+                                                <option value="in">إضافة (+)</option>
+                                                <option value="out">صرف (-)</option>
+                                            </select>
+                                        </th>
+                                        <th class="px-2 py-2">
+                                            <input type="text" id="col-tx-product" placeholder="كود أو اسم الصنف..." class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-[11px] font-normal text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                                        </th>
+                                        <th class="px-2 py-2">
+                                            <input type="text" id="col-tx-qty" placeholder="الكمية..." class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-[11px] font-normal text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                                        </th>
+                                        <th class="px-2 py-2">
+                                            <input type="text" id="col-tx-party" placeholder="الجهة / العميل..." class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-[11px] font-normal text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                                        </th>
+                                        <th class="px-2 py-2">
+                                            <input type="text" id="col-tx-performer" placeholder="المسؤول..." class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-[11px] font-normal text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                                        </th>
+                                        <th class="px-2 py-2">
+                                            <input type="text" id="col-tx-notes" placeholder="ملاحظات..." class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-[11px] font-normal text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                                        </th>
+                                        <th class="px-2 py-2 text-center">
+                                            <button type="button" id="reset-tx-col-filters" title="مسح فلاتر الأعمدة" class="px-2.5 py-1.5 rounded-lg bg-slate-200/80 hover:bg-rose-100 text-slate-600 hover:text-rose-600 text-[11px] font-bold transition">
+                                                <i class="fa-solid fa-filter-circle-xmark"></i>
+                                            </button>
+                                        </th>
+                                    </tr>
                                 </thead>
                                 <tbody id="transactions-table-body" class="divide-y divide-slate-100">
                                     <!-- يتم التعبئة تلقائياً -->
                                 </tbody>
                             </table>
+                        </div>
+                        <!-- شريط التنقل بين الصفحات (100 حركة لكل صفحة) -->
+                        <div id="tx-pagination-bar" class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs no-print">
+                            <span id="tx-pagination-info" class="text-slate-600 font-semibold">عرض 0 إلى 0 من 0 حركة</span>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" id="tx-prev-page" onclick="changeTxPage(-1)" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 font-bold hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition">
+                                    <i class="fa-solid fa-chevron-right ml-1"></i> السابق
+                                </button>
+                                <span id="tx-page-indicator" class="px-3 py-1.5 rounded-lg bg-blue-600 text-white font-bold">صفحة 1 من 1</span>
+                                <button type="button" id="tx-next-page" onclick="changeTxPage(1)" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 font-bold hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition">
+                                    التالي <i class="fa-solid fa-chevron-left mr-1"></i>
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </section>
@@ -749,8 +950,8 @@
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">وحدة القياس</label>
                         <select id="prod-unit" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-                            <option value="Device">Device</option>
-                            <option value="Carton">Carton</option>
+                            <option value="قطعة">قطعة</option>
+                            <option value="كرتونة">كرتونة</option>
                             <option value="طقم">طقم</option>
                             <option value="كجم">كجم</option>
                             <option value="متر">متر</option>
@@ -769,6 +970,7 @@
                 <div id="initial-stock-wrapper">
                     <label class="block text-xs font-bold text-slate-700 mb-1">الرصيد الافتتاحي بالمخزن</label>
                     <input type="number" id="prod-stock" min="0" step="any" value="0" required class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <p class="text-[11px] text-slate-400 mt-1">يُحتسب ضمن المعادلة: الرصيد الافتتاحي + إجمالي الوارد - إجمالي المنصرف.</p>
                 </div>
 
                 <div class="pt-3 flex justify-end gap-3 border-t border-slate-100">
@@ -856,10 +1058,10 @@
 
         const defaultDatabase = {
             products: [
-                { id: 'p1', sku: 'FG-101', name: 'غسالة ملابس أوتوماتيك 8 كيلو', category: 'أجهزة منزلية', unit: 'Device', price: 14500, stock: 25, minStock: 10 },
-                { id: 'p2', sku: 'FG-102', name: 'ثلاجة نوفروست 16 قدم سيلفر', category: 'أجهزة منزلية', unit: 'Device', price: 21000, stock: 8, minStock: 10 },
-                { id: 'p3', sku: 'FG-205', name: 'شاشة تلفزيون سمارت 55 بوصة 4K', category: 'إلكترونيات', unit: 'Carton', price: 16800, stock: 42, minStock: 15 },
-                { id: 'p4', sku: 'FG-309', name: 'مكيف هواء سبليت 1.5 حصان بارد', category: 'تكييف وتبريد', unit: 'Device', price: 19200, stock: 5, minStock: 8 }
+                { id: 'p1', sku: 'FG-101', name: 'غسالة ملابس أوتوماتيك 8 كيلو', category: 'أجهزة منزلية', unit: 'قطعة', price: 14500, openingStock: 10, stock: 25, minStock: 10 },
+                { id: 'p2', sku: 'FG-102', name: 'ثلاجة نوفروست 16 قدم سيلفر', category: 'أجهزة منزلية', unit: 'قطعة', price: 21000, openingStock: 12, stock: 8, minStock: 10 },
+                { id: 'p3', sku: 'FG-205', name: 'شاشة تلفزيون سمارت 55 بوصة 4K', category: 'إلكترونيات', unit: 'كرتونة', price: 16800, openingStock: 42, stock: 42, minStock: 15 },
+                { id: 'p4', sku: 'FG-309', name: 'مكيف هواء سبليت 1.5 حصان بارد', category: 'تكييف وتبريد', unit: 'قطعة', price: 19200, openingStock: 5, stock: 5, minStock: 8 }
             ],
             transactions: [
                 { id: 't1', ref: 'IN-2026-001', date: new Date().toISOString().split('T')[0], type: 'in', productId: 'p1', qty: 15, party: 'خط إنتاج الغسالات - وردية 1', batch: 'B-99', performedBy: 'المدير الرئيسي', notes: 'تم الفحص ومطابق للمواصفات' },
@@ -873,6 +1075,17 @@
         let firestoreDb = null;
         let stateDocRef = null;
         let currentPickerMode = 'out';
+        let txCurrentPage = 1;
+        const TX_PAGE_SIZE = 100;
+        let selectedTxIds = new Set();
+
+        function getTodayStr() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
 
         function migrateUsersIfNeeded(cloudData) {
             if (Array.isArray(cloudData.users) && cloudData.users.length > 0) {
@@ -946,7 +1159,6 @@
                 const auth = getAuth(app);
                 firestoreDb = getFirestore(app);
 
-                // تسجيل الدخول المجهول مباشرة مع مشروع Firebase الخاص بك
                 await signInAnonymously(auth);
 
                 const user = auth.currentUser;
@@ -968,6 +1180,7 @@
                     }
                     updateCloudStatus(true, 'متصل سحابياً (Live)');
                     populateProductSelects();
+                    generateAutoRefs();
                     refreshAllViews();
                 }, (error) => {
                     console.error('Firestore error:', error);
@@ -1241,12 +1454,12 @@
         // 4. التنقل بين التبويبات (Navigation)
         // ==========================================
         const pageMeta = {
-            dashboard: { title: 'Dashboard', subtitle: 'نظرة شاملة على أرصدة المنتجات التامة وحركة المخزن' },
-            products: { title: 'Products & Finished Goods', subtitle: 'إدارة بيانات المنتجات، الأكواد، والحد الأدنى للمخزون' },
-            inbound: { title: 'إذن إضافة (وارد إنتاج)', subtitle: 'تسجيل استلام منتجات تامة الصنع وإضافتها للأرصدة' },
-            outbound: { title: 'إذن صرف (مبيعات / عملاء)', subtitle: 'صرف منتجات تامة من المخزن للعملاء والفروع' },
-            transactions: { title: 'سجل حركات المخزن', subtitle: 'متابعة كافة أذون الإضافة والصرف بالتفصيل' },
-            admins: { title: 'إدارة المسؤولين والموظفين', subtitle: 'إضافة وحذف حسابات الموظفين والمسؤولين وتحديد الصلاحيات' },
+            dashboard: { title: 'Dashboard', subtitle: 'إحصائيات حركات اليوم وأرصدة المنتجات التامة' },
+            products: { title: 'Products & Finished Goods', subtitle: 'إدارة بيانات المنتجات، إجمالي الوارد والمنصرف، والرصيد المتبقي لكل موديل' },
+            inbound: { title: 'Production Input', subtitle: 'تسجيل استلام منتجات تامة الصنع وإضافتها للأرصدة' },
+            outbound: { title: 'Production Output', subtitle: 'صرف منتجات تامة من المخزن للعملاء والفروع' },
+            transactions: { title: 'FG Movement Log', subtitle: 'متابعة كافة أذون الإضافة والصرف بالتفصيل' },
+            admins: { title: 'User & Role Management', subtitle: 'إضافة وحذف حسابات الموظفين والمسؤولين وتحديد الصلاحيات' },
             backup: { title: 'الربط السحابي والنسخ الاحتياطي', subtitle: 'إعدادات Firebase وتصدير/استعادة بيانات Excel' }
         };
 
@@ -1278,26 +1491,63 @@
                 document.getElementById('page-subtitle').textContent = pageMeta[tabId].subtitle;
             }
 
+            if (tabId === 'inbound' || tabId === 'outbound') {
+                generateAutoRefs();
+            }
+
             if (window.innerWidth < 768) {
-                document.getElementById('mobile-drawer').classList.add('hidden');
+                toggleSidebar(false);
             }
 
             refreshAllViews();
         }
 
+        let isDesktopSidebarHidden = false;
+
+        window.toggleSidebar = function(forceState) {
+            const sidebar = document.getElementById('main-sidebar');
+            const backdrop = document.getElementById('sidebar-backdrop');
+            if (!sidebar) return;
+
+            const isMobile = window.innerWidth < 768;
+
+            if (isMobile) {
+                const currentlyOpen = !sidebar.classList.contains('translate-x-full');
+                const shouldOpen = typeof forceState === 'boolean' ? forceState : !currentlyOpen;
+                if (shouldOpen) {
+                    sidebar.classList.remove('translate-x-full');
+                    if (backdrop) backdrop.classList.remove('hidden');
+                } else {
+                    sidebar.classList.add('translate-x-full');
+                    if (backdrop) backdrop.classList.add('hidden');
+                }
+            } else {
+                isDesktopSidebarHidden = typeof forceState === 'boolean' ? !forceState : !isDesktopSidebarHidden;
+                if (isDesktopSidebarHidden) {
+                    sidebar.classList.add('md:hidden');
+                } else {
+                    sidebar.classList.remove('md:hidden');
+                }
+            }
+        };
+
         document.querySelectorAll('.nav-btn').forEach(btn => {
             btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-        });
-
-        document.getElementById('mobile-menu-btn').addEventListener('click', () => {
-            const drawer = document.getElementById('mobile-drawer');
-            drawer.classList.toggle('hidden');
-            drawer.classList.toggle('flex');
         });
 
         // ==========================================
         // 5. تحديث لوحة التحكم والجداول (Rendering)
         // ==========================================
+        function getProductOpeningStock(product, txTotals = { totalIn: 0, totalOut: 0 }) {
+            if (product.openingStock !== undefined && product.openingStock !== null && product.openingStock !== '') {
+                return Number(product.openingStock) || 0;
+            }
+            // للأصناف القديمة المسجلة مسبقاً: الرصيد الافتتاحي الضمني = الرصيد الحالي - الوارد + المنصرف
+            const currentStock = Number(product.stock) || 0;
+            const inferred = currentStock - (Number(txTotals.totalIn) || 0) + (Number(txTotals.totalOut) || 0);
+            return Math.max(0, inferred);
+        }
+
         function refreshAllViews() {
             renderDashboard();
             renderProductsTable();
@@ -1309,26 +1559,118 @@
             const totalProducts = db.products.length;
             const totalStock = db.products.reduce((sum, p) => sum + Number(p.stock), 0);
             const totalValue = db.products.reduce((sum, p) => sum + (Number(p.stock) * Number(p.price)), 0);
-            const lowStockItems = db.products.filter(p => Number(p.stock) <= Number(p.minStock));
+            const totalTxCount = db.transactions.length;
 
             document.getElementById('stat-total-products').textContent = totalProducts.toLocaleString('ar-EG');
             document.getElementById('stat-total-stock').textContent = totalStock.toLocaleString('ar-EG');
             document.getElementById('stat-total-value').textContent = `${totalValue.toLocaleString('ar-EG')} ج.م`;
-            document.getElementById('stat-low-stock').textContent = lowStockItems.length.toLocaleString('ar-EG');
-            document.getElementById('low-stock-badge').textContent = lowStockItems.length;
+            const totalTxEl = document.getElementById('stat-total-tx-count');
+            if (totalTxEl) totalTxEl.textContent = totalTxCount.toLocaleString('ar-EG');
 
-            const lowBody = document.getElementById('dashboard-low-stock-body');
-            if (lowStockItems.length === 0) {
-                lowBody.innerHTML = `<tr><td colspan="4" class="py-6 text-center text-slate-400">جميع الأصناف فوق الحد الأدنى الآمن 👍</td></tr>`;
-            } else {
-                lowBody.innerHTML = lowStockItems.map(p => `
-                    <tr class="hover:bg-slate-50">
-                        <td class="py-2.5 font-mono font-bold text-slate-600">${p.sku}</td>
-                        <td class="py-2.5 font-semibold text-slate-800">${p.name}</td>
-                        <td class="py-2.5 font-extrabold text-rose-600">${p.stock} ${p.unit}</td>
-                        <td class="py-2.5 text-slate-500">${p.minStock} ${p.unit}</td>
-                    </tr>
-                `).join('');
+            // تصفية وعرض إحصائيات الوارد والمنصرف لحركات اليوم (أو التاريخ المحدد في الفلتر)
+            const todayStr = getTodayStr();
+            const modelSearch = (document.getElementById('dash-model-search')?.value || '').trim().toLowerCase();
+            const dateFromEl = document.getElementById('dash-date-from');
+            const dateToEl = document.getElementById('dash-date-to');
+            const dateFrom = dateFromEl ? dateFromEl.value : '';
+            const dateTo = dateToEl ? dateToEl.value : '';
+
+            // تحديث العنوان والشارة حسب التاريخ المختار
+            const headingEl = document.getElementById('dash-stats-heading');
+            const periodBadgeEl = document.getElementById('dash-period-badge');
+            if (headingEl && periodBadgeEl) {
+                if (dateFrom === todayStr && dateTo === todayStr) {
+                    headingEl.textContent = 'إحصائيات الوارد والمنصرف لحركات اليوم';
+                    periodBadgeEl.textContent = `اليوم (${todayStr})`;
+                    periodBadgeEl.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700';
+                } else if (dateFrom && dateTo && dateFrom === dateTo) {
+                    headingEl.textContent = `إحصائيات الوارد والمنصرف ليوم ${dateFrom}`;
+                    periodBadgeEl.textContent = dateFrom;
+                    periodBadgeEl.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700';
+                } else if (dateFrom || dateTo) {
+                    headingEl.textContent = 'إحصائيات الوارد والمنصرف خلال الفترة المحددة';
+                    periodBadgeEl.textContent = `${dateFrom || 'البداية'} ← ${dateTo || 'الآن'}`;
+                    periodBadgeEl.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-700';
+                } else {
+                    headingEl.textContent = 'إحصائيات الوارد والمنصرف الإجمالية (كل الأيام)';
+                    periodBadgeEl.textContent = 'كافة التواريخ';
+                    periodBadgeEl.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700';
+                }
+            }
+
+            // تجميع الحركات حسب الصنف ضمن نطاق التاريخ المحدد
+            const txByProduct = {};
+            db.transactions.forEach(tx => {
+                if (dateFrom && (!tx.date || tx.date < dateFrom)) return;
+                if (dateTo && (!tx.date || tx.date > dateTo)) return;
+
+                if (!txByProduct[tx.productId]) {
+                    txByProduct[tx.productId] = { inbound: 0, outbound: 0 };
+                }
+                const q = Number(tx.qty) || 0;
+                if (tx.type === 'in') {
+                    txByProduct[tx.productId].inbound += q;
+                } else if (tx.type === 'out') {
+                    txByProduct[tx.productId].outbound += q;
+                }
+            });
+
+            // تجهيز قائمة الأصناف/الموديلات التي تمت عليها حركة فقط خلال الفترة المحددة
+            const modelStatsList = db.products
+                .map(p => {
+                    const stats = txByProduct[p.id] || { inbound: 0, outbound: 0 };
+                    return {
+                        ...p,
+                        totalIn: stats.inbound,
+                        totalOut: stats.outbound
+                    };
+                })
+                .filter(m => {
+                    // إظهار الأصناف التي عليها حركة وارد أو منصرف فقط في التاريخ المحدد
+                    if ((m.totalIn + m.totalOut) <= 0) return false;
+                    if (!modelSearch) return true;
+                    return m.name.toLowerCase().includes(modelSearch) || m.sku.toLowerCase().includes(modelSearch);
+                })
+                .sort((a, b) => (b.totalIn + b.totalOut) - (a.totalIn + a.totalOut));
+
+            const statsBadge = document.getElementById('model-stats-count-badge');
+            if (statsBadge) statsBadge.textContent = `${modelStatsList.length} موديل متحرك`;
+
+            const statsBody = document.getElementById('dashboard-model-stats-body');
+            const statsFoot = document.getElementById('dashboard-model-stats-foot');
+
+            if (statsBody) {
+                if (modelStatsList.length === 0) {
+                    statsBody.innerHTML = `<tr><td colspan="4" class="py-8 text-center text-slate-400">لا توجد أصناف تمت عليها حركة في هذا التاريخ</td></tr>`;
+                    if (statsFoot) statsFoot.innerHTML = '';
+                } else {
+                    let sumAllIn = 0;
+                    let sumAllOut = 0;
+
+                    statsBody.innerHTML = modelStatsList.map(m => {
+                        sumAllIn += m.totalIn;
+                        sumAllOut += m.totalOut;
+
+                        return `
+                            <tr class="hover:bg-slate-50 transition">
+                                <td class="py-2.5 font-mono font-bold text-blue-600">${m.sku}</td>
+                                <td class="py-2.5 font-bold text-slate-800">${m.name}</td>
+                                <td class="py-2.5 font-extrabold ${m.totalIn > 0 ? 'text-emerald-600' : 'text-slate-400'}">+${m.totalIn.toLocaleString('ar-EG')} <span class="text-[10px] font-normal text-slate-400">${m.unit}</span></td>
+                                <td class="py-2.5 font-extrabold ${m.totalOut > 0 ? 'text-rose-600' : 'text-slate-400'}">-${m.totalOut.toLocaleString('ar-EG')} <span class="text-[10px] font-normal text-slate-400">${m.unit}</span></td>
+                            </tr>
+                        `;
+                    }).join('');
+
+                    if (statsFoot) {
+                        statsFoot.innerHTML = `
+                            <tr>
+                                <td colspan="2" class="py-2.5 px-2 text-slate-700">الإجمالي (${modelStatsList.length} موديل)</td>
+                                <td class="py-2.5 text-emerald-700">+${sumAllIn.toLocaleString('ar-EG')}</td>
+                                <td class="py-2.5 text-rose-700">-${sumAllOut.toLocaleString('ar-EG')}</td>
+                            </tr>
+                        `;
+                    }
+                }
             }
 
             const recentBody = document.getElementById('dashboard-recent-tx-body');
@@ -1354,9 +1696,40 @@
             }
         }
 
+        document.getElementById('dash-model-search')?.addEventListener('input', renderDashboard);
+        document.getElementById('dash-date-from')?.addEventListener('change', renderDashboard);
+        document.getElementById('dash-date-to')?.addEventListener('change', renderDashboard);
+        document.getElementById('dash-today-btn')?.addEventListener('click', () => {
+            const today = getTodayStr();
+            const df = document.getElementById('dash-date-from');
+            const dt = document.getElementById('dash-date-to');
+            if (df) df.value = today;
+            if (dt) dt.value = today;
+            renderDashboard();
+        });
+        document.getElementById('dash-all-dates-btn')?.addEventListener('click', () => {
+            const df = document.getElementById('dash-date-from');
+            const dt = document.getElementById('dash-date-to');
+            if (df) df.value = '';
+            if (dt) dt.value = '';
+            renderDashboard();
+        });
+
         function renderProductsTable() {
             const search = document.getElementById('product-search').value.trim().toLowerCase();
             const catFilter = document.getElementById('product-category-filter').value;
+
+            // قراءة فلاتر الأعمدة الفردية للأصناف
+            const colSku = (document.getElementById('col-prod-sku')?.value || '').trim().toLowerCase();
+            const colName = (document.getElementById('col-prod-name')?.value || '').trim().toLowerCase();
+            const colCategory = (document.getElementById('col-prod-category')?.value || '').trim().toLowerCase();
+            const colUnit = (document.getElementById('col-prod-unit')?.value || '').trim().toLowerCase();
+            const colPrice = (document.getElementById('col-prod-price')?.value || '').trim().toLowerCase();
+            const colOpening = (document.getElementById('col-prod-opening')?.value || '').trim().toLowerCase();
+            const colIn = (document.getElementById('col-prod-in')?.value || '').trim().toLowerCase();
+            const colOut = (document.getElementById('col-prod-out')?.value || '').trim().toLowerCase();
+            const colStock = (document.getElementById('col-prod-stock')?.value || '').trim().toLowerCase();
+            const colStatus = document.getElementById('col-prod-status')?.value || 'all';
 
             const categories = [...new Set(db.products.map(p => p.category))];
             const catSelect = document.getElementById('product-category-filter');
@@ -1365,24 +1738,82 @@
                 categories.map(c => `<option value="${c}">${c}</option>`).join('');
             if (categories.includes(currentCat)) catSelect.value = currentCat;
 
-            // تصفية وترتيب الأصناف تنازلياً حسب الرصيد المتوفر
+            // احتساب إجمالي الوارد وإجمالي المنصرف التراكمي لكل موديل من سجل الحركات
+            const cumulativeTotals = {};
+            db.transactions.forEach(tx => {
+                if (!cumulativeTotals[tx.productId]) {
+                    cumulativeTotals[tx.productId] = { totalIn: 0, totalOut: 0 };
+                }
+                const q = Number(tx.qty) || 0;
+                if (tx.type === 'in') {
+                    cumulativeTotals[tx.productId].totalIn += q;
+                } else if (tx.type === 'out') {
+                    cumulativeTotals[tx.productId].totalOut += q;
+                }
+            });
+
+            // تصفية وترتيب الأصناف تنازلياً حسب الباقي من الرصيد
             const filtered = db.products
+                .map(p => {
+                    const totals = cumulativeTotals[p.id] || { totalIn: 0, totalOut: 0 };
+                    const openingStock = getProductOpeningStock(p, totals);
+                    const calculatedRemaining = openingStock + totals.totalIn - totals.totalOut;
+                    return {
+                        ...p,
+                        openingStock,
+                        totalIn: totals.totalIn,
+                        totalOut: totals.totalOut,
+                        remainingStock: calculatedRemaining
+                    };
+                })
                 .filter(p => {
                     const matchText = p.name.toLowerCase().includes(search) || p.sku.toLowerCase().includes(search);
                     const matchCat = catFilter === 'all' || p.category === catFilter;
-                    return matchText && matchCat;
+
+                    const stockNum = Number(p.remainingStock);
+                    const isLow = stockNum <= Number(p.minStock);
+                    const statusKey = stockNum <= 0 ? 'zero' : (isLow ? 'low' : 'available');
+
+                    const matchColSku = !colSku || p.sku.toLowerCase().includes(colSku);
+                    const matchColName = !colName || p.name.toLowerCase().includes(colName);
+                    const matchColCategory = !colCategory || p.category.toLowerCase().includes(colCategory);
+                    const matchColUnit = !colUnit || p.unit.toLowerCase().includes(colUnit);
+                    const matchColPrice = !colPrice || String(p.price).toLowerCase().includes(colPrice);
+                    const matchColOpening = !colOpening || String(p.openingStock).toLowerCase().includes(colOpening);
+                    const matchColIn = !colIn || String(p.totalIn).toLowerCase().includes(colIn);
+                    const matchColOut = !colOut || String(p.totalOut).toLowerCase().includes(colOut);
+                    const matchColStock = !colStock || String(p.remainingStock).toLowerCase().includes(colStock);
+                    const matchColStatus = colStatus === 'all' || statusKey === colStatus;
+
+                    return matchText && matchCat && matchColSku && matchColName && matchColCategory &&
+                        matchColUnit && matchColPrice && matchColOpening && matchColIn && matchColOut &&
+                        matchColStock && matchColStatus;
                 })
-                .sort((a, b) => Number(b.stock) - Number(a.stock));
+                .sort((a, b) => Number(b.remainingStock) - Number(a.remainingStock));
 
             const tbody = document.getElementById('products-table-body');
+            const tfoot = document.getElementById('products-table-foot');
+
             if (filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-8 text-center text-slate-400">لا توجد أصناف مطابقة للبحث</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="11" class="px-4 py-8 text-center text-slate-400">لا توجد أصناف مطابقة للبحث</td></tr>`;
+                if (tfoot) tfoot.innerHTML = '';
                 return;
             }
 
+            let sumOpeningAll = 0;
+            let sumInAll = 0;
+            let sumOutAll = 0;
+            let sumStockAll = 0;
+
             tbody.innerHTML = filtered.map(p => {
-                const isLow = Number(p.stock) <= Number(p.minStock);
-                const statusBadge = Number(p.stock) === 0
+                const stockNum = Number(p.remainingStock) || 0;
+                sumOpeningAll += p.openingStock;
+                sumInAll += p.totalIn;
+                sumOutAll += p.totalOut;
+                sumStockAll += stockNum;
+
+                const isLow = stockNum <= Number(p.minStock);
+                const statusBadge = stockNum <= 0
                     ? `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-700">نفد الرصيد</span>`
                     : isLow
                         ? `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-700">منخفض</span>`
@@ -1395,7 +1826,10 @@
                         <td class="px-4 py-3.5 text-slate-600 text-xs">${p.category}</td>
                         <td class="px-4 py-3.5 text-slate-600 text-xs">${p.unit}</td>
                         <td class="px-4 py-3.5 font-semibold text-slate-700">${Number(p.price).toLocaleString('ar-EG')} ج.م</td>
-                        <td class="px-4 py-3.5 font-extrabold ${isLow ? 'text-rose-600' : 'text-slate-900'}">${p.stock}</td>
+                        <td class="px-4 py-3.5 font-bold text-amber-700">${p.openingStock.toLocaleString('ar-EG')}</td>
+                        <td class="px-4 py-3.5 font-extrabold text-emerald-600">+${p.totalIn.toLocaleString('ar-EG')}</td>
+                        <td class="px-4 py-3.5 font-extrabold text-rose-600">-${p.totalOut.toLocaleString('ar-EG')}</td>
+                        <td class="px-4 py-3.5 font-extrabold ${isLow ? 'text-rose-600' : 'text-blue-700'}">${stockNum.toLocaleString('ar-EG')}</td>
                         <td class="px-4 py-3.5">${statusBadge}</td>
                         <td class="px-4 py-3.5 text-center no-print">
                             <div class="flex items-center justify-center gap-1.5">
@@ -1410,10 +1844,36 @@
                     </tr>
                 `;
             }).join('');
+
+            if (tfoot) {
+                tfoot.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="px-4 py-3 text-slate-700">إجمالي الأصناف المعروضة (${filtered.length} صنف)</td>
+                        <td class="px-4 py-3 text-amber-700">${sumOpeningAll.toLocaleString('ar-EG')}</td>
+                        <td class="px-4 py-3 text-emerald-700">+${sumInAll.toLocaleString('ar-EG')}</td>
+                        <td class="px-4 py-3 text-rose-700">-${sumOutAll.toLocaleString('ar-EG')}</td>
+                        <td class="px-4 py-3 text-blue-700">${sumStockAll.toLocaleString('ar-EG')}</td>
+                        <td colspan="2"></td>
+                    </tr>
+                `;
+            }
         }
 
         document.getElementById('product-search').addEventListener('input', renderProductsTable);
         document.getElementById('product-category-filter').addEventListener('change', renderProductsTable);
+        ['col-prod-sku', 'col-prod-name', 'col-prod-category', 'col-prod-unit', 'col-prod-price', 'col-prod-opening', 'col-prod-in', 'col-prod-out', 'col-prod-stock'].forEach(id => {
+            document.getElementById(id)?.addEventListener('input', renderProductsTable);
+        });
+        document.getElementById('col-prod-status')?.addEventListener('change', renderProductsTable);
+        document.getElementById('reset-prod-col-filters')?.addEventListener('click', () => {
+            ['col-prod-sku', 'col-prod-name', 'col-prod-category', 'col-prod-unit', 'col-prod-price', 'col-prod-opening', 'col-prod-in', 'col-prod-out', 'col-prod-stock'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = '';
+            });
+            const statusEl = document.getElementById('col-prod-status');
+            if (statusEl) statusEl.value = 'all';
+            renderProductsTable();
+        });
 
         // ==========================================
         // 6. إدارة الأصناف والرفع الجماعي من Excel
@@ -1480,6 +1940,7 @@
                     name,
                     unit,
                     price,
+                    openingStock: stock,
                     stock,
                     minStock
                 });
@@ -1521,7 +1982,7 @@
                     'كود الصنف': 'FG-501',
                     'اسم المنتج': 'ميكروويف ديجيتال 30 لتر',
                     'الفئة': 'أجهزة منزلية',
-                    'الوحدة': 'Device',
+                    'الوحدة': 'قطعة',
                     'السعر': 6500,
                     'الرصيد': 20,
                     'الحد الأدنى': 5
@@ -1530,7 +1991,7 @@
                     'كود الصنف': 'FG-502',
                     'اسم المنتج': 'خلاط كهربائي 1000 وات',
                     'الفئة': 'أجهزة منزلية',
-                    'الوحدة': 'Carton',
+                    'الوحدة': 'كرتونة',
                     'السعر': 1850,
                     'الرصيد': 35,
                     'الحد الأدنى': 10
@@ -1575,7 +2036,7 @@
                         if (!sku || !name) return;
 
                         const category = String(row['الفئة'] || row['التصنيف'] || row['Category'] || 'عام').trim();
-                        const unit = String(row['الوحدة'] || row['Unit'] || 'Device').trim();
+                        const unit = String(row['الوحدة'] || row['Unit'] || 'قطعة').trim();
                         const price = parseFloat(row['السعر'] || row['سعر الوحدة'] || row['Price'] || 0) || 0;
                         const stock = parseFloat(row['الرصيد'] || row['الرصيد المتاح'] || row['الكمية'] || row['Stock'] || 0) || 0;
                         const minStock = parseFloat(row['الحد الأدنى'] || row['MinStock'] || 5) || 0;
@@ -1588,6 +2049,7 @@
                                 category,
                                 unit,
                                 price,
+                                openingStock: stock,
                                 stock,
                                 minStock
                             };
@@ -1600,6 +2062,7 @@
                                 category,
                                 unit,
                                 price,
+                                openingStock: stock,
                                 stock,
                                 minStock
                             });
@@ -1796,6 +2259,17 @@
             const batch = document.getElementById('in-batch').value.trim();
             const notes = document.getElementById('in-notes').value.trim();
 
+            if (!ref) {
+                showToast('يرجى إدخال رقم إذن الإضافة', 'error');
+                return;
+            }
+            const isDuplicateRef = db.transactions.some(t => t.ref.trim().toLowerCase() === ref.toLowerCase());
+            if (isDuplicateRef) {
+                showToast(`رقم الإذن "${ref}" مسجل مسبقاً! ممنوع تكرار نفس رقم الإذن`, 'error');
+                document.getElementById('in-ref').focus();
+                return;
+            }
+
             if (!productId) {
                 showToast('يرجى اختيار المنتج التام أولاً من نافذة البحث', 'warning');
                 openProductPickerModal('in');
@@ -1848,6 +2322,17 @@
             const invoice = document.getElementById('out-invoice').value.trim();
             const notes = document.getElementById('out-notes').value.trim();
 
+            if (!ref) {
+                showToast('يرجى إدخال رقم إذن الصرف', 'error');
+                return;
+            }
+            const isDuplicateRef = db.transactions.some(t => t.ref.trim().toLowerCase() === ref.toLowerCase());
+            if (isDuplicateRef) {
+                showToast(`رقم الإذن "${ref}" مسجل مسبقاً! ممنوع تكرار نفس رقم الإذن`, 'error');
+                document.getElementById('out-ref').focus();
+                return;
+            }
+
             if (!productId) {
                 showToast('يرجى اختيار المنتج التام أولاً من نافذة البحث', 'warning');
                 openProductPickerModal('out');
@@ -1898,42 +2383,206 @@
         // ==========================================
         // 8. سجل حركات المخزن وتعديل الكميات
         // ==========================================
-        function renderTransactionsTable() {
+        function extractRefSequence(refStr) {
+            const matches = String(refStr || '').match(/\d+/g);
+            if (!matches || matches.length === 0) return 0;
+            return parseInt(matches[matches.length - 1], 10) || 0;
+        }
+
+        function updateBulkDeleteUI() {
+            const btn = document.getElementById('bulk-delete-tx-btn');
+            const countEl = document.getElementById('selected-tx-count');
+            const isAdmin = currentUser && currentUser.role === 'admin';
+            if (!btn || !countEl) return;
+
+            if (isAdmin && selectedTxIds.size > 0) {
+                btn.classList.remove('hidden');
+                countEl.textContent = selectedTxIds.size;
+            } else {
+                btn.classList.add('hidden');
+            }
+        }
+
+        window.toggleTxSelection = function(txId, checked) {
+            if (checked) {
+                selectedTxIds.add(txId);
+            } else {
+                selectedTxIds.delete(txId);
+            }
+            updateBulkDeleteUI();
+            syncSelectAllCheckboxState();
+        };
+
+        function syncSelectAllCheckboxState() {
+            const selectAllEl = document.getElementById('tx-select-all');
+            if (!selectAllEl) return;
+            const rowCheckboxes = document.querySelectorAll('.tx-row-checkbox');
+            if (rowCheckboxes.length === 0) {
+                selectAllEl.checked = false;
+                selectAllEl.indeterminate = false;
+                return;
+            }
+            const checkedCount = Array.from(rowCheckboxes).filter(cb => cb.checked).length;
+            selectAllEl.checked = checkedCount === rowCheckboxes.length;
+            selectAllEl.indeterminate = checkedCount > 0 && checkedCount < rowCheckboxes.length;
+        }
+
+        window.changeTxPage = function(delta) {
+            txCurrentPage += delta;
+            renderTransactionsTable(false);
+        };
+
+        function renderTransactionsTable(resetPage = false) {
+            if (resetPage) txCurrentPage = 1;
+
             const search = document.getElementById('tx-search').value.trim().toLowerCase();
             const typeFilter = document.getElementById('tx-type-filter').value;
+            const dateFrom = document.getElementById('tx-date-from').value;
+            const dateTo = document.getElementById('tx-date-to').value;
 
-            const filtered = [...db.transactions].reverse().filter(tx => {
-                const prod = db.products.find(p => p.id === tx.productId);
-                const prodName = prod ? prod.name.toLowerCase() : '';
-                const prodSku = prod ? prod.sku.toLowerCase() : '';
-                const performer = (tx.performedBy || '').toLowerCase();
-                const matchText =
-                    tx.ref.toLowerCase().includes(search) ||
-                    tx.party.toLowerCase().includes(search) ||
-                    prodName.includes(search) ||
-                    prodSku.includes(search) ||
-                    performer.includes(search) ||
-                    (tx.notes && tx.notes.toLowerCase().includes(search));
-                const matchType = typeFilter === 'all' || tx.type === typeFilter;
-                return matchText && matchType;
+            // قراءة فلاتر الأعمدة الفردية لسجل الحركات
+            const colRef = (document.getElementById('col-tx-ref')?.value || '').trim().toLowerCase();
+            const colDate = (document.getElementById('col-tx-date')?.value || '').trim().toLowerCase();
+            const colType = document.getElementById('col-tx-type')?.value || 'all';
+            const colProduct = (document.getElementById('col-tx-product')?.value || '').trim().toLowerCase();
+            const colQty = (document.getElementById('col-tx-qty')?.value || '').trim().toLowerCase();
+            const colParty = (document.getElementById('col-tx-party')?.value || '').trim().toLowerCase();
+            const colPerformer = (document.getElementById('col-tx-performer')?.value || '').trim().toLowerCase();
+            const colNotes = (document.getElementById('col-tx-notes')?.value || '').trim().toLowerCase();
+
+            const clearDatesBtn = document.getElementById('tx-clear-dates');
+            if (clearDatesBtn) {
+                if (dateFrom || dateTo) {
+                    clearDatesBtn.classList.remove('hidden');
+                } else {
+                    clearDatesBtn.classList.add('hidden');
+                }
+            }
+
+            const filtered = [...db.transactions]
+                .filter(tx => {
+                    const prod = db.products.find(p => p.id === tx.productId);
+                    const prodName = prod ? prod.name.toLowerCase() : '';
+                    const prodSku = prod ? prod.sku.toLowerCase() : '';
+                    const prodFull = prod ? `[${prodSku}] ${prodName}` : 'صنف محذوف';
+                    const performer = (tx.performedBy || 'غير محدد').toLowerCase();
+                    const notesStr = (tx.notes || '').toLowerCase();
+
+                    const matchText =
+                        tx.ref.toLowerCase().includes(search) ||
+                        tx.party.toLowerCase().includes(search) ||
+                        prodName.includes(search) ||
+                        prodSku.includes(search) ||
+                        performer.includes(search) ||
+                        notesStr.includes(search);
+                    const matchType = typeFilter === 'all' || tx.type === typeFilter;
+                    const matchDateFrom = !dateFrom || (tx.date && tx.date >= dateFrom);
+                    const matchDateTo = !dateTo || (tx.date && tx.date <= dateTo);
+
+                    const matchColRef = !colRef || tx.ref.toLowerCase().includes(colRef);
+                    const matchColDate = !colDate || (tx.date || '').toLowerCase().includes(colDate);
+                    const matchColType = colType === 'all' || tx.type === colType;
+                    const matchColProduct = !colProduct || prodFull.includes(colProduct) || prodName.includes(colProduct) || prodSku.includes(colProduct);
+                    const matchColQty = !colQty || String(tx.qty).toLowerCase().includes(colQty);
+                    const matchColParty = !colParty || (tx.party || '').toLowerCase().includes(colParty);
+                    const matchColPerformer = !colPerformer || performer.includes(colPerformer);
+                    const matchColNotes = !colNotes || notesStr.includes(colNotes);
+
+                    return matchText && matchType && matchDateFrom && matchDateTo &&
+                        matchColRef && matchColDate && matchColType && matchColProduct &&
+                        matchColQty && matchColParty && matchColPerformer && matchColNotes;
+                })
+                .sort((a, b) => {
+                    const numA = extractRefSequence(a.ref);
+                    const numB = extractRefSequence(b.ref);
+                    if (numB !== numA) return numB - numA;
+                    return String(b.ref || '').localeCompare(String(a.ref || ''), undefined, { numeric: true, sensitivity: 'base' });
+                });
+
+            // تحديث لوحة الإحصائيات التفاعلية بناءً على الحركات المفلترة بالكامل
+            let totalInQty = 0;
+            let totalOutQty = 0;
+            let inCount = 0;
+            let outCount = 0;
+
+            filtered.forEach(tx => {
+                const q = Number(tx.qty) || 0;
+                if (tx.type === 'in') {
+                    totalInQty += q;
+                    inCount++;
+                } else {
+                    totalOutQty += q;
+                    outCount++;
+                }
             });
 
+            const netQty = totalInQty - totalOutQty;
+            const inStatEl = document.getElementById('tx-stat-inbound');
+            const outStatEl = document.getElementById('tx-stat-outbound');
+            const netStatEl = document.getElementById('tx-stat-net');
+            if (inStatEl) inStatEl.textContent = totalInQty.toLocaleString('ar-EG');
+            if (outStatEl) outStatEl.textContent = totalOutQty.toLocaleString('ar-EG');
+            if (netStatEl) {
+                netStatEl.textContent = (netQty > 0 ? '+' : '') + netQty.toLocaleString('ar-EG');
+                netStatEl.className = `text-xl font-extrabold mt-1 ${netQty >= 0 ? 'text-blue-600' : 'text-rose-600'}`;
+            }
+            const inCountEl = document.getElementById('tx-stat-in-count');
+            const outCountEl = document.getElementById('tx-stat-out-count');
+            const totalCountEl = document.getElementById('tx-stat-total-count');
+            if (inCountEl) inCountEl.textContent = `${inCount.toLocaleString('ar-EG')} إذن إضافة`;
+            if (outCountEl) outCountEl.textContent = `${outCount.toLocaleString('ar-EG')} إذن صرف`;
+            if (totalCountEl) totalCountEl.textContent = filtered.length.toLocaleString('ar-EG');
+
+            // حساب تقسيم الصفحات (100 حركة لكل صفحة)
+            const totalItems = filtered.length;
+            const totalPages = Math.max(1, Math.ceil(totalItems / TX_PAGE_SIZE));
+            if (txCurrentPage > totalPages) txCurrentPage = totalPages;
+            if (txCurrentPage < 1) txCurrentPage = 1;
+
+            const startIdx = (txCurrentPage - 1) * TX_PAGE_SIZE;
+            const endIdx = Math.min(startIdx + TX_PAGE_SIZE, totalItems);
+            const paginatedItems = filtered.slice(startIdx, endIdx);
+
+            // تحديث عناصر شريط الترقيم
+            const pageInfoEl = document.getElementById('tx-pagination-info');
+            const pageIndEl = document.getElementById('tx-page-indicator');
+            const prevBtn = document.getElementById('tx-prev-page');
+            const nextBtn = document.getElementById('tx-next-page');
+            if (pageInfoEl) {
+                pageInfoEl.textContent = totalItems === 0
+                    ? 'لا توجد حركات للعرض'
+                    : `عرض ${(startIdx + 1).toLocaleString('ar-EG')} إلى ${endIdx.toLocaleString('ar-EG')} من أصل ${totalItems.toLocaleString('ar-EG')} حركة`;
+            }
+            if (pageIndEl) pageIndEl.textContent = `صفحة ${txCurrentPage} من ${totalPages}`;
+            if (prevBtn) prevBtn.disabled = txCurrentPage <= 1;
+            if (nextBtn) nextBtn.disabled = txCurrentPage >= totalPages;
+
+            // تنظيف المعرفات المحددة التي لم تعد موجودة
+            const validIds = new Set(db.transactions.map(t => t.id));
+            selectedTxIds.forEach(id => {
+                if (!validIds.has(id)) selectedTxIds.delete(id);
+            });
+            updateBulkDeleteUI();
+
             const tbody = document.getElementById('transactions-table-body');
-            if (filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="9" class="px-4 py-8 text-center text-slate-400">لا توجد حركات مسجلة مطابقة للبحث</td></tr>`;
+            if (paginatedItems.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="10" class="px-4 py-8 text-center text-slate-400">لا توجد حركات مسجلة مطابقة للبحث</td></tr>`;
+                syncSelectAllCheckboxState();
                 return;
             }
 
             const isAdmin = currentUser && currentUser.role === 'admin';
 
-            tbody.innerHTML = filtered.map(tx => {
+            tbody.innerHTML = paginatedItems.map(tx => {
                 const prod = db.products.find(p => p.id === tx.productId);
                 const prodLabel = prod ? `[${prod.sku}] ${prod.name}` : 'صنف محذوف';
                 const unitLabel = prod ? prod.unit : '';
                 const performerLabel = tx.performedBy || 'غير محدد';
+                const isChecked = selectedTxIds.has(tx.id);
+
                 const typeBadge = tx.type === 'in'
-                    ? `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">إذن إضافة (+)</span>`
-                    : `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-700">إذن صرف (-)</span>`;
+                    ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700 text-xs font-bold whitespace-nowrap"><i class="fa-solid fa-arrow-down text-[10px]"></i>إذن إضافة (+)</span>`
+                    : `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 text-xs font-bold whitespace-nowrap"><i class="fa-solid fa-arrow-up text-[10px]"></i>إذن صرف (-)</span>`;
 
                 const actionsHtml = isAdmin ? `
                     <div class="flex items-center justify-center gap-1.5">
@@ -1947,7 +2596,10 @@
                 ` : `<span class="text-xs text-slate-400">للعرض فقط</span>`;
 
                 return `
-                    <tr class="hover:bg-slate-50/80 transition">
+                    <tr class="hover:bg-slate-50/80 transition ${isChecked ? 'bg-blue-50/50' : ''}">
+                        <td class="px-3 py-3.5 text-center no-print">
+                            <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleTxSelection('${tx.id}', this.checked)" class="tx-row-checkbox w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer">
+                        </td>
                         <td class="px-4 py-3.5 font-mono text-xs font-bold text-slate-700">${tx.ref}</td>
                         <td class="px-4 py-3.5 text-xs text-slate-600">${tx.date}</td>
                         <td class="px-4 py-3.5">${typeBadge}</td>
@@ -1955,7 +2607,7 @@
                         <td class="px-4 py-3.5 font-extrabold ${tx.type === 'in' ? 'text-emerald-600' : 'text-rose-600'}">${tx.qty} ${unitLabel}</td>
                         <td class="px-4 py-3.5 text-slate-700">${tx.party}</td>
                         <td class="px-4 py-3.5">
-                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold whitespace-nowrap">
                                 <i class="fa-solid fa-user-check text-indigo-500 text-[10px]"></i>
                                 ${performerLabel}
                             </span>
@@ -1965,6 +2617,8 @@
                     </tr>
                 `;
             }).join('');
+
+            syncSelectAllCheckboxState();
         }
 
         window.openEditTxModal = function(txId) {
@@ -2063,29 +2717,130 @@
             }
 
             db.transactions = db.transactions.filter(t => t.id !== txId);
+            selectedTxIds.delete(txId);
             await saveDatabase();
             populateProductSelects();
+            generateAutoRefs();
             refreshAllViews();
             showToast('تم إلغاء الحركة وتعديل رصيد المخزن', 'info');
         }
 
-        document.getElementById('tx-search').addEventListener('input', renderTransactionsTable);
-        document.getElementById('tx-type-filter').addEventListener('change', renderTransactionsTable);
+        window.deleteSelectedTransactions = async function() {
+            if (!currentUser || currentUser.role !== 'admin') return;
+            if (selectedTxIds.size === 0) return;
+
+            const count = selectedTxIds.size;
+            const confirmed = await customConfirm(
+                'حذف الحركات المحددة',
+                `سيتم حذف ${count} حركة مخزنية محددة وعكس تأثير كمياتها على أرصدة الأصناف تلقائياً. هل أنت متأكد؟`
+            );
+            if (!confirmed) return;
+
+            db.transactions.forEach(tx => {
+                if (selectedTxIds.has(tx.id)) {
+                    const product = db.products.find(p => p.id === tx.productId);
+                    if (product) {
+                        if (tx.type === 'in') {
+                            product.stock = Math.max(0, Number(product.stock) - Number(tx.qty));
+                        } else {
+                            product.stock = Number(product.stock) + Number(tx.qty);
+                        }
+                    }
+                }
+            });
+
+            db.transactions = db.transactions.filter(t => !selectedTxIds.has(t.id));
+            selectedTxIds.clear();
+            await saveDatabase();
+            populateProductSelects();
+            generateAutoRefs();
+            refreshAllViews();
+            showToast(`تم حذف ${count} حركة وتحديث أرصدة المخزن بنجاح`, 'info');
+        };
+
+        document.getElementById('tx-select-all')?.addEventListener('change', (e) => {
+            const checked = e.target.checked;
+            document.querySelectorAll('.tx-row-checkbox').forEach(cb => {
+                cb.checked = checked;
+                const onChangeAttr = cb.getAttribute('onchange') || '';
+                const match = onChangeAttr.match(/toggleTxSelection\('([^']+)'/);
+                if (match) {
+                    if (checked) selectedTxIds.add(match[1]);
+                    else selectedTxIds.delete(match[1]);
+                }
+            });
+            updateBulkDeleteUI();
+            renderTransactionsTable(false);
+        });
+
+        document.getElementById('tx-search').addEventListener('input', () => renderTransactionsTable(true));
+        document.getElementById('tx-type-filter').addEventListener('change', () => renderTransactionsTable(true));
+        document.getElementById('tx-date-from').addEventListener('change', () => renderTransactionsTable(true));
+        document.getElementById('tx-date-to').addEventListener('change', () => renderTransactionsTable(true));
+        document.getElementById('tx-clear-dates').addEventListener('click', () => {
+            document.getElementById('tx-date-from').value = '';
+            document.getElementById('tx-date-to').value = '';
+            renderTransactionsTable(true);
+        });
+        ['col-tx-ref', 'col-tx-date', 'col-tx-product', 'col-tx-qty', 'col-tx-party', 'col-tx-performer', 'col-tx-notes'].forEach(id => {
+            document.getElementById(id)?.addEventListener('input', () => renderTransactionsTable(true));
+        });
+        document.getElementById('col-tx-type')?.addEventListener('change', () => renderTransactionsTable(true));
+        document.getElementById('reset-tx-col-filters')?.addEventListener('click', () => {
+            ['col-tx-ref', 'col-tx-date', 'col-tx-product', 'col-tx-qty', 'col-tx-party', 'col-tx-performer', 'col-tx-notes'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = '';
+            });
+            const typeEl = document.getElementById('col-tx-type');
+            if (typeEl) typeEl.value = 'all';
+            renderTransactionsTable(true);
+        });
 
         // ==========================================
         // 9. التصدير، النسخ الاحتياطي Excel، والتهيئة
         // ==========================================
-        function generateAutoRefs() {
-            const today = new Date().toISOString().split('T')[0];
-            document.getElementById('in-date').value = today;
-            document.getElementById('out-date').value = today;
-
+        function getNextSerialRef(type, prefixDefault) {
             const year = new Date().getFullYear();
-            const inCount = db.transactions.filter(t => t.type === 'in').length + 1;
-            const outCount = db.transactions.filter(t => t.type === 'out').length + 1;
+            const typeTxs = db.transactions.filter(t => t.type === type);
+            let maxNum = 0;
+            let lastPrefix = `${prefixDefault}-${year}-`;
+            let padLength = 3;
 
-            document.getElementById('in-ref').value = `IN-${year}-${String(inCount).padStart(3, '0')}`;
-            document.getElementById('out-ref').value = `OUT-${year}-${String(outCount).padStart(3, '0')}`;
+            typeTxs.forEach(t => {
+                const refStr = String(t.ref || '').trim();
+                const match = refStr.match(/^(.*?)(\d+)$/);
+                if (match) {
+                    const num = parseInt(match[2], 10);
+                    if (num >= maxNum) {
+                        maxNum = num;
+                        lastPrefix = match[1];
+                        padLength = Math.max(3, match[2].length);
+                    }
+                }
+            });
+
+            let nextNum = maxNum + 1;
+            let candidate = `${lastPrefix}${String(nextNum).padStart(padLength, '0')}`;
+
+            while (db.transactions.some(t => String(t.ref || '').trim().toLowerCase() === candidate.toLowerCase())) {
+                nextNum++;
+                candidate = `${lastPrefix}${String(nextNum).padStart(padLength, '0')}`;
+            }
+
+            return candidate;
+        }
+
+        function generateAutoRefs() {
+            const today = getTodayStr();
+            const inDateEl = document.getElementById('in-date');
+            const outDateEl = document.getElementById('out-date');
+            if (inDateEl && !inDateEl.value) inDateEl.value = today;
+            if (outDateEl && !outDateEl.value) outDateEl.value = today;
+
+            const inRefEl = document.getElementById('in-ref');
+            const outRefEl = document.getElementById('out-ref');
+            if (inRefEl) inRefEl.value = getNextSerialRef('in', 'IN');
+            if (outRefEl) outRefEl.value = getNextSerialRef('out', 'OUT');
         }
 
         function exportToExcel() {
@@ -2094,16 +2849,34 @@
                 return;
             }
 
-            const productsSheetData = db.products.map(p => ({
-                'كود الصنف': p.sku,
-                'اسم المنتج التام': p.name,
-                'الفئة': p.category,
-                'الوحدة': p.unit,
-                'سعر الوحدة': p.price,
-                'الرصيد المتاح': p.stock,
-                'الحد الأدنى': p.minStock,
-                'إجمالي القيمة': p.stock * p.price
-            }));
+            const cumulativeTotals = {};
+            db.transactions.forEach(tx => {
+                if (!cumulativeTotals[tx.productId]) {
+                    cumulativeTotals[tx.productId] = { totalIn: 0, totalOut: 0 };
+                }
+                const q = Number(tx.qty) || 0;
+                if (tx.type === 'in') cumulativeTotals[tx.productId].totalIn += q;
+                else if (tx.type === 'out') cumulativeTotals[tx.productId].totalOut += q;
+            });
+
+            const productsSheetData = db.products.map(p => {
+                const totals = cumulativeTotals[p.id] || { totalIn: 0, totalOut: 0 };
+                const openingStock = getProductOpeningStock(p, totals);
+                const remainingStock = openingStock + totals.totalIn - totals.totalOut;
+                return {
+                    'كود الصنف': p.sku,
+                    'اسم المنتج التام': p.name,
+                    'الفئة': p.category,
+                    'الوحدة': p.unit,
+                    'سعر الوحدة': p.price,
+                    'الرصيد الافتتاحي': openingStock,
+                    'إجمالي الوارد': totals.totalIn,
+                    'إجمالي المنصرف': totals.totalOut,
+                    'الباقي من الرصيد': remainingStock,
+                    'الحد الأدنى': p.minStock,
+                    'إجمالي القيمة': remainingStock * p.price
+                };
+            });
 
             const txSheetData = db.transactions.map(t => {
                 const prod = db.products.find(p => p.id === t.productId);
@@ -2127,7 +2900,7 @@
             XLSX.utils.book_append_sheet(wb, wsProducts, 'أرصدة_المنتجات_التامة');
             XLSX.utils.book_append_sheet(wb, wsTx, 'سجل_الحركات');
 
-            const fileName = `تقرير_مخزن_التام_${new Date().toISOString().split('T')[0]}.xlsx`;
+            const fileName = `تقرير_مخزن_التام_${getTodayStr()}.xlsx`;
             XLSX.writeFile(wb, fileName);
             showToast('تم تصدير ملف Excel بنجاح');
         }
@@ -2173,7 +2946,7 @@
             XLSX.utils.book_append_sheet(wb, wsProducts, 'الأصناف');
             XLSX.utils.book_append_sheet(wb, wsTransactions, 'الحركات');
 
-            XLSX.writeFile(wb, `نسخة_احتياطية_مخزن_التام_${new Date().toISOString().split('T')[0]}.xlsx`);
+            XLSX.writeFile(wb, `نسخة_احتياطية_مخزن_التام_${getTodayStr()}.xlsx`);
             showToast('تم تحميل النسخة الاحتياطية بصيغة Excel (.xlsx) بنجاح');
         }
 
@@ -2200,21 +2973,21 @@
                     }
 
                     const rawProducts = XLSX.utils.sheet_to_json(prodSheet);
-                    const restoredProducts = rawProducts.map((row, idx) => ({
-                        id: String(row['المعرف'] || ('p_restored_' + idx + '_' + Date.now())),
-                        sku: String(row['كود الصنف'] || row['الكود'] || '').trim(),
-                        name: String(row['اسم المنتج'] || row['اسم المنتج التام'] || '').trim(),
-                        category: String(row['الفئة'] || 'عام').trim(),
-                        unit: String(row['الوحدة'] || 'Device').trim(),
-                        price: parseFloat(row['السعر'] || row['سعر الوحدة'] || 0) || 0,
-                        stock: parseFloat(row['الرصيد'] || row['الرصيد المتاح'] || 0) || 0,
-                        minStock: parseFloat(row['الحد الأدنى'] || 5) || 0
-                    })).filter(p => p.sku && p.name);
-
-                    if (restoredProducts.length === 0) {
-                        throw new Error('لم يتم العثور على أصناف صالحة داخل الملف');
-                    }
-
+                    const restoredProducts = rawProducts.map((row, idx) => {
+                        const openingVal = parseFloat(row['الرصيد الافتتاحي'] ?? row['الرصيد'] ?? row['الرصيد المتاح'] ?? 0) || 0;
+                        const remainingVal = parseFloat(row['الباقي من الرصيد'] ?? row['الرصيد'] ?? row['الرصيد المتاح'] ?? openingVal) || 0;
+                        return {
+                            id: String(row['المعرف'] || ('p_restored_' + idx + '_' + Date.now())),
+                            sku: String(row['كود الصنف'] || row['الكود'] || '').trim(),
+                            name: String(row['اسم المنتج'] || row['اسم المنتج التام'] || '').trim(),
+                            category: String(row['الفئة'] || 'عام').trim(),
+                            unit: String(row['الوحدة'] || 'قطعة').trim(),
+                            price: parseFloat(row['السعر'] || row['سعر الوحدة'] || 0) || 0,
+                            openingStock: openingVal,
+                            stock: remainingVal,
+                            minStock: parseFloat(row['الحد الأدنى'] || 5) || 0
+                        };
+                    }).filter(p => p.sku && p.name);
                     let restoredTransactions = [];
                     if (txSheet) {
                         const rawTx = XLSX.utils.sheet_to_json(txSheet);
@@ -2232,7 +3005,7 @@
                             return {
                                 id: String(row['معرف الحركة'] || ('tx_restored_' + idx + '_' + Date.now())),
                                 ref: String(row['رقم الإذن'] || `REF-${idx + 1}`).trim(),
-                                date: String(row['التاريخ'] || new Date().toISOString().split('T')[0]).trim(),
+                                date: String(row['التاريخ'] || getTodayStr()).trim(),
                                 type,
                                 productId: prodId,
                                 qty: parseFloat(row['الكمية'] || 0) || 0,
@@ -2297,6 +3070,13 @@
         window.addEventListener('DOMContentLoaded', () => {
             const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
             document.getElementById('current-date').textContent = new Date().toLocaleDateString('ar-EG', options);
+
+            // ضبط فلتر الداش بورد افتراضياً على تاريخ اليوم لعرض حركات اليوم فقط عند الدخول
+            const todayStr = getTodayStr();
+            const dashFromEl = document.getElementById('dash-date-from');
+            const dashToEl = document.getElementById('dash-date-to');
+            if (dashFromEl) dashFromEl.value = todayStr;
+            if (dashToEl) dashToEl.value = todayStr;
 
             const savedSession = sessionStorage.getItem('fg_logged_user');
             if (savedSession) {
