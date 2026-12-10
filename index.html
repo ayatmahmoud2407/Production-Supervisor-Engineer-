@@ -149,7 +149,7 @@
                         <i class="fa-solid fa-arrow-right-from-bracket w-5 text-center text-sm text-rose-400"></i>
                         <span>Production Output</span>
                     </button>
-                    <button data-tab="transactions" data-admin-only="true" class="nav-btn flex items-center gap-3.5 px-4 py-3 rounded-xl text-[13px] font-bold text-slate-300 hover:bg-slate-800/80 hover:text-white transition">
+                    <button data-tab="transactions" class="nav-btn flex items-center gap-3.5 px-4 py-3 rounded-xl text-[13px] font-bold text-slate-300 hover:bg-slate-800/80 hover:text-white transition">
                         <i class="fa-solid fa-clock-rotate-left w-5 text-center text-sm"></i>
                         <span>FG Movement Log</span>
                     </button>
@@ -296,8 +296,8 @@
                                         <tr class="text-slate-500 border-b border-slate-200">
                                             <th class="pb-2.5 font-bold">كود الصنف</th>
                                             <th class="pb-2.5 font-bold">اسم الموديل / المنتج</th>
-                                            <th class="pb-2.5 font-bold text-emerald-700">إجمالي الوارد (+)</th>
-                                            <th class="pb-2.5 font-bold text-rose-700">إجمالي المنصرف (-)</th>
+                                            <th class="pb-2.5 font-bold text-emerald-700">إجمالي الوارد</th>
+                                            <th class="pb-2.5 font-bold text-rose-700">إجمالي المنصرف</th>
                                         </tr>
                                     </thead>
                                     <tbody id="dashboard-model-stats-body" class="divide-y divide-slate-100">
@@ -317,7 +317,7 @@
                                     <i class="fa-solid fa-clock-rotate-left text-blue-600"></i>
                                     <span>أحدث حركات المخزن</span>
                                 </h3>
-                                <button data-admin-only="true" onclick="switchTab('transactions')" class="text-xs text-blue-600 hover:underline font-semibold">عرض الكل</button>
+                                <button onclick="switchTab('transactions')" class="text-xs text-blue-600 hover:underline font-semibold">عرض الكل</button>
                             </div>
                             <div class="p-4 overflow-x-auto">
                                 <table class="w-full text-right text-xs">
@@ -378,8 +378,8 @@
                                         <th class="px-4 py-3.5">الوحدة</th>
                                         <th class="px-4 py-3.5">سعر الوحدة</th>
                                         <th class="px-4 py-3.5 text-amber-700">الرصيد الافتتاحي</th>
-                                        <th class="px-4 py-3.5 text-emerald-700">إجمالي الوارد (+)</th>
-                                        <th class="px-4 py-3.5 text-rose-700">إجمالي المنصرف (-)</th>
+                                        <th class="px-4 py-3.5 text-emerald-700">إجمالي الوارد</th>
+                                        <th class="px-4 py-3.5 text-rose-700">إجمالي المنصرف</th>
                                         <th class="px-4 py-3.5 text-blue-700">الباقي من الرصيد <i class="fa-solid fa-arrow-down-wide-short text-blue-600 mr-1" title="مرتب تنازلياً"></i></th>
                                         <th class="px-4 py-3.5">الحالة</th>
                                         <th class="px-4 py-3.5 text-center no-print">إجراءات</th>
@@ -648,8 +648,8 @@
                                 </button>
                             </div>
                         </div>
-                        <!-- زر حذف الحركات المحددة -->
-                        <div class="flex items-center gap-2">
+                        <!-- زر حذف الحركات المحددة (للمدير فقط) -->
+                        <div class="flex items-center gap-2" data-admin-only="true">
                             <button type="button" id="bulk-delete-tx-btn" onclick="deleteSelectedTransactions()" class="hidden px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold flex items-center gap-2 transition shadow-sm">
                                 <i class="fa-solid fa-trash-can"></i>
                                 <span>حذف المحدد (<span id="selected-tx-count">0</span>)</span>
@@ -662,7 +662,7 @@
                             <table class="w-full text-right text-sm min-w-[840px]">
                                 <thead class="bg-slate-50 text-slate-600 text-xs font-bold border-b border-slate-200">
                                     <tr>
-                                        <th class="px-3 py-3.5 text-center w-10 no-print">
+                                        <th data-admin-only="true" class="px-3 py-3.5 text-center w-10 no-print">
                                             <input type="checkbox" id="tx-select-all" title="تحديد الكل في الصفحة الحالية" class="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer">
                                         </th>
                                         <th class="px-4 py-3.5">رقم الإذن <i class="fa-solid fa-arrow-down-wide-short text-blue-600 mr-1" title="مرتب تنازلياً"></i></th>
@@ -677,7 +677,7 @@
                                     </tr>
                                     <!-- صف الفلاتر لكل عمود في سجل حركات المخزن -->
                                     <tr class="bg-slate-100/80 border-t border-slate-200/80 no-print">
-                                        <th class="px-2 py-2 text-center"></th>
+                                        <th data-admin-only="true" class="px-2 py-2 text-center"></th>
                                         <th class="px-2 py-2">
                                             <input type="text" id="col-tx-ref" placeholder="رقم الإذن..." class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-[11px] font-normal text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500">
                                         </th>
@@ -1465,7 +1465,7 @@
 
         function switchTab(tabId) {
             if (currentUser && currentUser.role !== 'admin') {
-                const allowedForStaff = ['dashboard', 'inbound', 'outbound'];
+                const allowedForStaff = ['dashboard', 'inbound', 'outbound', 'transactions'];
                 if (!allowedForStaff.includes(tabId)) {
                     showToast('عذراً، هذه الصفحة متاحة للمدير الرئيسي فقط', 'warning');
                     tabId = 'dashboard';
@@ -1542,7 +1542,6 @@
             if (product.openingStock !== undefined && product.openingStock !== null && product.openingStock !== '') {
                 return Number(product.openingStock) || 0;
             }
-            // للأصناف القديمة المسجلة مسبقاً: الرصيد الافتتاحي الضمني = الرصيد الحالي - الوارد + المنصرف
             const currentStock = Number(product.stock) || 0;
             const inferred = currentStock - (Number(txTotals.totalIn) || 0) + (Number(txTotals.totalOut) || 0);
             return Math.max(0, inferred);
@@ -1567,7 +1566,6 @@
             const totalTxEl = document.getElementById('stat-total-tx-count');
             if (totalTxEl) totalTxEl.textContent = totalTxCount.toLocaleString('ar-EG');
 
-            // تصفية وعرض إحصائيات الوارد والمنصرف لحركات اليوم (أو التاريخ المحدد في الفلتر)
             const todayStr = getTodayStr();
             const modelSearch = (document.getElementById('dash-model-search')?.value || '').trim().toLowerCase();
             const dateFromEl = document.getElementById('dash-date-from');
@@ -1575,7 +1573,6 @@
             const dateFrom = dateFromEl ? dateFromEl.value : '';
             const dateTo = dateToEl ? dateToEl.value : '';
 
-            // تحديث العنوان والشارة حسب التاريخ المختار
             const headingEl = document.getElementById('dash-stats-heading');
             const periodBadgeEl = document.getElementById('dash-period-badge');
             if (headingEl && periodBadgeEl) {
@@ -1598,7 +1595,6 @@
                 }
             }
 
-            // تجميع الحركات حسب الصنف ضمن نطاق التاريخ المحدد
             const txByProduct = {};
             db.transactions.forEach(tx => {
                 if (dateFrom && (!tx.date || tx.date < dateFrom)) return;
@@ -1615,7 +1611,6 @@
                 }
             });
 
-            // تجهيز قائمة الأصناف/الموديلات التي تمت عليها حركة فقط خلال الفترة المحددة
             const modelStatsList = db.products
                 .map(p => {
                     const stats = txByProduct[p.id] || { inbound: 0, outbound: 0 };
@@ -1626,7 +1621,6 @@
                     };
                 })
                 .filter(m => {
-                    // إظهار الأصناف التي عليها حركة وارد أو منصرف فقط في التاريخ المحدد
                     if ((m.totalIn + m.totalOut) <= 0) return false;
                     if (!modelSearch) return true;
                     return m.name.toLowerCase().includes(modelSearch) || m.sku.toLowerCase().includes(modelSearch);
@@ -1655,8 +1649,8 @@
                             <tr class="hover:bg-slate-50 transition">
                                 <td class="py-2.5 font-mono font-bold text-blue-600">${m.sku}</td>
                                 <td class="py-2.5 font-bold text-slate-800">${m.name}</td>
-                                <td class="py-2.5 font-extrabold ${m.totalIn > 0 ? 'text-emerald-600' : 'text-slate-400'}">+${m.totalIn.toLocaleString('ar-EG')} <span class="text-[10px] font-normal text-slate-400">${m.unit}</span></td>
-                                <td class="py-2.5 font-extrabold ${m.totalOut > 0 ? 'text-rose-600' : 'text-slate-400'}">-${m.totalOut.toLocaleString('ar-EG')} <span class="text-[10px] font-normal text-slate-400">${m.unit}</span></td>
+                                <td class="py-2.5 font-extrabold ${m.totalIn > 0 ? 'text-emerald-600' : 'text-slate-400'}">${m.totalIn.toLocaleString('ar-EG')} <span class="text-[10px] font-normal text-slate-400">${m.unit}</span></td>
+                                <td class="py-2.5 font-extrabold ${m.totalOut > 0 ? 'text-rose-600' : 'text-slate-400'}">${m.totalOut.toLocaleString('ar-EG')} <span class="text-[10px] font-normal text-slate-400">${m.unit}</span></td>
                             </tr>
                         `;
                     }).join('');
@@ -1665,8 +1659,8 @@
                         statsFoot.innerHTML = `
                             <tr>
                                 <td colspan="2" class="py-2.5 px-2 text-slate-700">الإجمالي (${modelStatsList.length} موديل)</td>
-                                <td class="py-2.5 text-emerald-700">+${sumAllIn.toLocaleString('ar-EG')}</td>
-                                <td class="py-2.5 text-rose-700">-${sumAllOut.toLocaleString('ar-EG')}</td>
+                                <td class="py-2.5 text-emerald-700">${sumAllIn.toLocaleString('ar-EG')}</td>
+                                <td class="py-2.5 text-rose-700">${sumAllOut.toLocaleString('ar-EG')}</td>
                             </tr>
                         `;
                     }
@@ -1719,7 +1713,6 @@
             const search = document.getElementById('product-search').value.trim().toLowerCase();
             const catFilter = document.getElementById('product-category-filter').value;
 
-            // قراءة فلاتر الأعمدة الفردية للأصناف
             const colSku = (document.getElementById('col-prod-sku')?.value || '').trim().toLowerCase();
             const colName = (document.getElementById('col-prod-name')?.value || '').trim().toLowerCase();
             const colCategory = (document.getElementById('col-prod-category')?.value || '').trim().toLowerCase();
@@ -1738,7 +1731,6 @@
                 categories.map(c => `<option value="${c}">${c}</option>`).join('');
             if (categories.includes(currentCat)) catSelect.value = currentCat;
 
-            // احتساب إجمالي الوارد وإجمالي المنصرف التراكمي لكل موديل من سجل الحركات
             const cumulativeTotals = {};
             db.transactions.forEach(tx => {
                 if (!cumulativeTotals[tx.productId]) {
@@ -1752,7 +1744,6 @@
                 }
             });
 
-            // تصفية وترتيب الأصناف تنازلياً حسب الباقي من الرصيد
             const filtered = db.products
                 .map(p => {
                     const totals = cumulativeTotals[p.id] || { totalIn: 0, totalOut: 0 };
@@ -1827,8 +1818,8 @@
                         <td class="px-4 py-3.5 text-slate-600 text-xs">${p.unit}</td>
                         <td class="px-4 py-3.5 font-semibold text-slate-700">${Number(p.price).toLocaleString('ar-EG')} ج.م</td>
                         <td class="px-4 py-3.5 font-bold text-amber-700">${p.openingStock.toLocaleString('ar-EG')}</td>
-                        <td class="px-4 py-3.5 font-extrabold text-emerald-600">+${p.totalIn.toLocaleString('ar-EG')}</td>
-                        <td class="px-4 py-3.5 font-extrabold text-rose-600">-${p.totalOut.toLocaleString('ar-EG')}</td>
+                        <td class="px-4 py-3.5 font-extrabold text-emerald-600">${p.totalIn.toLocaleString('ar-EG')}</td>
+                        <td class="px-4 py-3.5 font-extrabold text-rose-600">${p.totalOut.toLocaleString('ar-EG')}</td>
                         <td class="px-4 py-3.5 font-extrabold ${isLow ? 'text-rose-600' : 'text-blue-700'}">${stockNum.toLocaleString('ar-EG')}</td>
                         <td class="px-4 py-3.5">${statusBadge}</td>
                         <td class="px-4 py-3.5 text-center no-print">
@@ -1850,8 +1841,8 @@
                     <tr>
                         <td colspan="5" class="px-4 py-3 text-slate-700">إجمالي الأصناف المعروضة (${filtered.length} صنف)</td>
                         <td class="px-4 py-3 text-amber-700">${sumOpeningAll.toLocaleString('ar-EG')}</td>
-                        <td class="px-4 py-3 text-emerald-700">+${sumInAll.toLocaleString('ar-EG')}</td>
-                        <td class="px-4 py-3 text-rose-700">-${sumOutAll.toLocaleString('ar-EG')}</td>
+                        <td class="px-4 py-3 text-emerald-700">${sumInAll.toLocaleString('ar-EG')}</td>
+                        <td class="px-4 py-3 text-rose-700">${sumOutAll.toLocaleString('ar-EG')}</td>
                         <td class="px-4 py-3 text-blue-700">${sumStockAll.toLocaleString('ar-EG')}</td>
                         <td colspan="2"></td>
                     </tr>
@@ -2440,7 +2431,6 @@
             const dateFrom = document.getElementById('tx-date-from').value;
             const dateTo = document.getElementById('tx-date-to').value;
 
-            // قراءة فلاتر الأعمدة الفردية لسجل الحركات
             const colRef = (document.getElementById('col-tx-ref')?.value || '').trim().toLowerCase();
             const colDate = (document.getElementById('col-tx-date')?.value || '').trim().toLowerCase();
             const colType = document.getElementById('col-tx-type')?.value || 'all';
@@ -2499,7 +2489,6 @@
                     return String(b.ref || '').localeCompare(String(a.ref || ''), undefined, { numeric: true, sensitivity: 'base' });
                 });
 
-            // تحديث لوحة الإحصائيات التفاعلية بناءً على الحركات المفلترة بالكامل
             let totalInQty = 0;
             let totalOutQty = 0;
             let inCount = 0;
@@ -2533,7 +2522,6 @@
             if (outCountEl) outCountEl.textContent = `${outCount.toLocaleString('ar-EG')} إذن صرف`;
             if (totalCountEl) totalCountEl.textContent = filtered.length.toLocaleString('ar-EG');
 
-            // حساب تقسيم الصفحات (100 حركة لكل صفحة)
             const totalItems = filtered.length;
             const totalPages = Math.max(1, Math.ceil(totalItems / TX_PAGE_SIZE));
             if (txCurrentPage > totalPages) txCurrentPage = totalPages;
@@ -2543,7 +2531,6 @@
             const endIdx = Math.min(startIdx + TX_PAGE_SIZE, totalItems);
             const paginatedItems = filtered.slice(startIdx, endIdx);
 
-            // تحديث عناصر شريط الترقيم
             const pageInfoEl = document.getElementById('tx-pagination-info');
             const pageIndEl = document.getElementById('tx-page-indicator');
             const prevBtn = document.getElementById('tx-prev-page');
@@ -2557,32 +2544,35 @@
             if (prevBtn) prevBtn.disabled = txCurrentPage <= 1;
             if (nextBtn) nextBtn.disabled = txCurrentPage >= totalPages;
 
-            // تنظيف المعرفات المحددة التي لم تعد موجودة
             const validIds = new Set(db.transactions.map(t => t.id));
             selectedTxIds.forEach(id => {
                 if (!validIds.has(id)) selectedTxIds.delete(id);
             });
             updateBulkDeleteUI();
 
+            const isAdmin = currentUser && currentUser.role === 'admin';
             const tbody = document.getElementById('transactions-table-body');
             if (paginatedItems.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="10" class="px-4 py-8 text-center text-slate-400">لا توجد حركات مسجلة مطابقة للبحث</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="${isAdmin ? 10 : 9}" class="px-4 py-8 text-center text-slate-400">لا توجد حركات مسجلة مطابقة للبحث</td></tr>`;
                 syncSelectAllCheckboxState();
                 return;
             }
 
-            const isAdmin = currentUser && currentUser.role === 'admin';
-
             tbody.innerHTML = paginatedItems.map(tx => {
                 const prod = db.products.find(p => p.id === tx.productId);
                 const prodLabel = prod ? `[${prod.sku}] ${prod.name}` : 'صنف محذوف';
-                const unitLabel = prod ? prod.unit : '';
                 const performerLabel = tx.performedBy || 'غير محدد';
-                const isChecked = selectedTxIds.has(tx.id);
+                const isChecked = isAdmin && selectedTxIds.has(tx.id);
 
                 const typeBadge = tx.type === 'in'
                     ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700 text-xs font-bold whitespace-nowrap"><i class="fa-solid fa-arrow-down text-[10px]"></i>إذن إضافة (+)</span>`
                     : `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 text-xs font-bold whitespace-nowrap"><i class="fa-solid fa-arrow-up text-[10px]"></i>إذن صرف (-)</span>`;
+
+                const checkboxCellHtml = isAdmin ? `
+                    <td class="px-3 py-3.5 text-center no-print">
+                        <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleTxSelection('${tx.id}', this.checked)" class="tx-row-checkbox w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer">
+                    </td>
+                ` : '';
 
                 const actionsHtml = isAdmin ? `
                     <div class="flex items-center justify-center gap-1.5">
@@ -2597,14 +2587,12 @@
 
                 return `
                     <tr class="hover:bg-slate-50/80 transition ${isChecked ? 'bg-blue-50/50' : ''}">
-                        <td class="px-3 py-3.5 text-center no-print">
-                            <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleTxSelection('${tx.id}', this.checked)" class="tx-row-checkbox w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer">
-                        </td>
+                        ${checkboxCellHtml}
                         <td class="px-4 py-3.5 font-mono text-xs font-bold text-slate-700">${tx.ref}</td>
                         <td class="px-4 py-3.5 text-xs text-slate-600">${tx.date}</td>
                         <td class="px-4 py-3.5">${typeBadge}</td>
                         <td class="px-4 py-3.5 font-bold text-slate-800">${prodLabel}</td>
-                        <td class="px-4 py-3.5 font-extrabold ${tx.type === 'in' ? 'text-emerald-600' : 'text-rose-600'}">${tx.qty} ${unitLabel}</td>
+                        <td class="px-4 py-3.5 font-extrabold ${tx.type === 'in' ? 'text-emerald-600' : 'text-rose-600'}">${tx.qty}</td>
                         <td class="px-4 py-3.5 text-slate-700">${tx.party}</td>
                         <td class="px-4 py-3.5">
                             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold whitespace-nowrap">
@@ -2988,6 +2976,7 @@
                             minStock: parseFloat(row['الحد الأدنى'] || 5) || 0
                         };
                     }).filter(p => p.sku && p.name);
+
                     let restoredTransactions = [];
                     if (txSheet) {
                         const rawTx = XLSX.utils.sheet_to_json(txSheet);
@@ -3071,7 +3060,6 @@
             const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
             document.getElementById('current-date').textContent = new Date().toLocaleDateString('ar-EG', options);
 
-            // ضبط فلتر الداش بورد افتراضياً على تاريخ اليوم لعرض حركات اليوم فقط عند الدخول
             const todayStr = getTodayStr();
             const dashFromEl = document.getElementById('dash-date-from');
             const dashToEl = document.getElementById('dash-date-to');
