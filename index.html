@@ -19,7 +19,6 @@
             font-family: 'Cairo', sans-serif;
             background-color: #f1f5f9;
         }
-        /* تخصيص شريط التمرير */
         ::-webkit-scrollbar {
             width: 6px;
             height: 6px;
@@ -55,7 +54,7 @@
 <body class="text-slate-800 antialiased selection:bg-blue-600 selection:text-white">
 
     <!-- حاوية الإشعارات العائمة (Toasts) -->
-    <div id="toast-container" class="fixed top-4 left-4 right-4 sm:right-auto z-50 flex flex-col gap-2 max-w-sm mx-auto sm:mx-0 w-auto sm:w-full pointer-events-none"></div>
+    <div id="toast-container" class="fixed top-4 left-4 right-4 sm:right-auto z-[100] flex flex-col gap-2 max-w-md mx-auto sm:mx-0 w-auto sm:w-full pointer-events-none"></div>
 
     <!-- شاشة تسجيل الدخول (Login Overlay) -->
     <div id="login-screen" class="fixed inset-0 bg-slate-900 z-50 flex items-center justify-center p-4 overflow-y-auto">
@@ -90,7 +89,7 @@
         </div>
     </div>
 
-    <!-- نافذة التأكيد المخصصة (بديل لـ confirm) -->
+    <!-- نافذة التأكيد المخصصة -->
     <div id="confirm-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
         <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-6 fade-in">
             <div class="flex items-center gap-3 text-amber-600 mb-3">
@@ -110,12 +109,10 @@
     <!-- الهيكل الرئيسي للتطبيق -->
     <div class="min-h-screen flex flex-col md:flex-row relative">
 
-        <!-- خلفية معتمة عند فتح القائمة في الشاشات الصغيرة -->
         <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-30 hidden md:hidden transition-opacity no-print"></div>
 
-        <!-- القائمة الجانبية (Sidebar) ثابتة وقابلة للإظهار والإخفاء -->
+        <!-- القائمة الجانبية (Sidebar) -->
         <aside id="main-sidebar" class="fixed md:sticky top-0 right-0 h-screen w-72 bg-[#111927] text-white flex flex-col shrink-0 z-40 transition-all duration-300 ease-in-out translate-x-full md:translate-x-0 border-l border-slate-800/80 shadow-2xl md:shadow-none no-print">
-            <!-- رأس القائمة الجانبية -->
             <div class="p-5 border-b border-slate-800/90 flex items-center justify-between gap-3">
                 <div class="flex items-center gap-3.5 min-w-0">
                     <div class="w-11 h-11 rounded-xl bg-blue-600 flex items-center justify-center text-xl shadow-lg shadow-blue-600/30 shrink-0">
@@ -158,19 +155,26 @@
                         <span>User & Role Management</span>
                     </button>
                     <button data-tab="backup" data-admin-only="true" class="nav-btn flex items-center gap-3.5 px-4 py-3 rounded-xl text-[13px] font-bold text-slate-300 hover:bg-slate-800/80 hover:text-white transition mt-auto">
-                        <i class="fa-solid fa-cloud-arrow-up w-5 text-center text-sm text-amber-400"></i>
-                        <span>الربط السحابي والنسخ</span>
+                        <i class="fa-solid fa-file-excel w-5 text-center text-sm text-amber-400"></i>
+                        <span>النسخ الاحتياطي والاستعادة</span>
                     </button>
                 </nav>
 
-                <!-- تذييل القائمة الجانبية -->
+                <!-- تذييل القائمة الجانبية مع مؤشر البث اللحظي التلقائي -->
                 <div class="p-4 border-t border-slate-800/90 space-y-3 bg-[#0e1522]">
-                    <div class="flex items-center justify-between text-xs bg-[#182234] border border-slate-800 px-3.5 py-2.5 rounded-xl">
+                    <div class="flex items-center justify-between text-xs bg-[#182234] border border-slate-800 px-3 py-2.5 rounded-xl gap-2">
                         <div class="flex items-center gap-2 min-w-0">
                             <span id="cloud-status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
-                            <span id="cloud-status-text" class="text-slate-200 font-bold truncate">متصل سحابياً (Live)</span>
+                            <span id="cloud-status-text" class="text-slate-200 font-bold truncate">جاري الاتصال...</span>
                         </div>
-                        <span id="current-role-badge" class="px-2.5 py-0.5 rounded-md bg-blue-600/25 text-blue-300 font-bold text-[11px] shrink-0">مدير النظام</span>
+                        <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold shrink-0 flex items-center gap-1">
+                            <i id="sync-spin-icon" class="fa-solid fa-tower-broadcast"></i>
+                            <span>تلقائي</span>
+                        </span>
+                    </div>
+                    <div class="flex items-center justify-between px-1 text-[11px] text-slate-400">
+                        <span>الصلاحية الحالية:</span>
+                        <span id="current-role-badge" class="px-2.5 py-0.5 rounded-md bg-blue-600/25 text-blue-300 font-bold shrink-0">مدير النظام</span>
                     </div>
                     <button onclick="logoutUser()" class="w-full py-2.5 px-3.5 rounded-xl bg-[#2a1b24] hover:bg-rose-600 border border-rose-500/20 text-rose-300 hover:text-white text-xs font-bold transition flex items-center justify-center gap-2">
                         <i class="fa-solid fa-arrow-right-from-bracket"></i>
@@ -197,6 +201,10 @@
                 <div class="flex items-center justify-between sm:justify-end gap-2">
                     <span id="current-date" class="text-[11px] sm:text-xs font-semibold bg-slate-100 text-slate-600 px-3 py-2 rounded-xl hidden lg:inline-block"></span>
                     <div class="flex items-center gap-2 w-full sm:w-auto">
+                        <div id="live-auto-sync-pill" class="px-3 py-2.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold flex items-center gap-1.5 shadow-2xs" title="البيانات تتحدث تلقائياً وفورياً بين جميع الأجهزة المتصلة">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                            <span class="hidden sm:inline">بث مباشر تلقائي</span>
+                        </div>
                         <button onclick="exportToExcel()" class="flex-1 sm:flex-initial justify-center px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-2 transition shadow-sm">
                             <i class="fa-solid fa-file-excel"></i>
                             <span>تصدير Excel</span>
@@ -209,12 +217,36 @@
                 </div>
             </header>
 
+            <!-- شريط تنبيه واضح عند رفض قواعد أمان Firebase أو تعذر الاتصال -->
+            <div id="cloud-error-banner" class="hidden mx-4 sm:mx-6 mt-4 p-4 sm:p-5 rounded-2xl bg-rose-50 border-2 border-rose-300 text-rose-900 text-xs flex flex-col gap-3 no-print shadow-sm">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div class="flex items-start gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-rose-600 text-white flex items-center justify-center text-lg shrink-0 mt-0.5">
+                            <i class="fa-solid fa-lock"></i>
+                        </div>
+                        <div class="space-y-1">
+                            <h4 class="font-extrabold text-sm text-rose-900">قاعدة البيانات السحابية مغلقة بقواعد الأمان (PERMISSION_DENIED)</h4>
+                            <p id="cloud-error-details" class="leading-relaxed text-rose-800 font-semibold"></p>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 shrink-0">
+                        <button type="button" onclick="copyFirebaseRulesSnippet()" class="px-3.5 py-2.5 bg-slate-800 hover:bg-slate-900 text-white rounded-xl font-bold transition shadow-xs flex items-center gap-1.5">
+                            <i class="fa-solid fa-copy"></i>
+                            <span>نسخ كود Rules للإصلاح</span>
+                        </button>
+                        <button type="button" onclick="switchTab('backup')" class="px-3.5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold transition shadow-xs flex items-center gap-1.5">
+                            <i class="fa-solid fa-gear"></i>
+                            <span>إعدادات السحابة</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
             <!-- حاوية الصفحات -->
             <div class="p-4 sm:p-6 flex-1 overflow-y-auto space-y-6">
 
                 <!-- 1. لوحة التحكم والإحصائيات (Dashboard) -->
                 <section id="tab-dashboard" class="tab-content space-y-6 fade-in">
-                    <!-- بطاقات الإحصائيات -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                         <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
                             <div>
@@ -257,7 +289,6 @@
                         </div>
                     </div>
 
-                    <!-- إحصائيات الوارد والمنصرف لحركات اليوم (مع إمكانية البحث لأي يوم) + أحدث الحركات -->
                     <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
                         <div class="xl:col-span-2 bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden flex flex-col">
                             <div class="p-4 border-b border-slate-100 flex flex-col gap-3">
@@ -272,7 +303,6 @@
                                     </div>
                                 </div>
 
-                                <!-- شريط البحث بالصنف وفلتر التاريخ (مضبوط افتراضياً على اليوم ويمكن تغييره لأي يوم أو فترة) -->
                                 <div class="flex flex-wrap items-center gap-2.5 pt-1 no-print">
                                     <div class="relative flex-1 min-w-[200px]">
                                         <i class="fa-solid fa-magnifying-glass absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
@@ -300,17 +330,12 @@
                                             <th class="pb-2.5 font-bold text-rose-700">إجمالي المنصرف</th>
                                         </tr>
                                     </thead>
-                                    <tbody id="dashboard-model-stats-body" class="divide-y divide-slate-100">
-                                        <!-- يتم التعبئة تلقائياً -->
-                                    </tbody>
-                                    <tfoot id="dashboard-model-stats-foot" class="bg-slate-50 font-extrabold text-xs border-t-2 border-slate-200">
-                                        <!-- إجماليات الفلتر -->
-                                    </tfoot>
+                                    <tbody id="dashboard-model-stats-body" class="divide-y divide-slate-100"></tbody>
+                                    <tfoot id="dashboard-model-stats-foot" class="bg-slate-50 font-extrabold text-xs border-t-2 border-slate-200"></tfoot>
                                 </table>
                             </div>
                         </div>
 
-                        <!-- أحدث 5 حركات -->
                         <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden flex flex-col">
                             <div class="p-4 border-b border-slate-100 flex items-center justify-between">
                                 <h3 class="font-bold text-sm text-slate-800 flex items-center gap-2">
@@ -329,9 +354,7 @@
                                             <th class="pb-2.5 font-bold">التاريخ</th>
                                         </tr>
                                     </thead>
-                                    <tbody id="dashboard-recent-tx-body" class="divide-y divide-slate-100">
-                                        <!-- يتم التعبئة تلقائياً -->
-                                    </tbody>
+                                    <tbody id="dashboard-recent-tx-body" class="divide-y divide-slate-100"></tbody>
                                 </table>
                             </div>
                         </div>
@@ -384,35 +407,16 @@
                                         <th class="px-4 py-3.5">الحالة</th>
                                         <th class="px-4 py-3.5 text-center no-print">إجراءات</th>
                                     </tr>
-                                    <!-- صف الفلاتر لكل عمود في جدول الأصناف -->
                                     <tr class="bg-slate-100/80 border-t border-slate-200/80 no-print">
-                                        <th class="px-2 py-2">
-                                            <input type="text" id="col-prod-sku" placeholder="فلتر الكود..." class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-[11px] font-normal text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500">
-                                        </th>
-                                        <th class="px-2 py-2">
-                                            <input type="text" id="col-prod-name" placeholder="فلتر الاسم..." class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-[11px] font-normal text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500">
-                                        </th>
-                                        <th class="px-2 py-2">
-                                            <input type="text" id="col-prod-category" placeholder="فلتر الفئة..." class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-[11px] font-normal text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500">
-                                        </th>
-                                        <th class="px-2 py-2">
-                                            <input type="text" id="col-prod-unit" placeholder="الوحدة..." class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-[11px] font-normal text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500">
-                                        </th>
-                                        <th class="px-2 py-2">
-                                            <input type="text" id="col-prod-price" placeholder="السعر..." class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-[11px] font-normal text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500">
-                                        </th>
-                                        <th class="px-2 py-2">
-                                            <input type="text" id="col-prod-opening" placeholder="الافتتاحي..." class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-[11px] font-normal text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500">
-                                        </th>
-                                        <th class="px-2 py-2">
-                                            <input type="text" id="col-prod-in" placeholder="الوارد..." class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-[11px] font-normal text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500">
-                                        </th>
-                                        <th class="px-2 py-2">
-                                            <input type="text" id="col-prod-out" placeholder="المنصرف..." class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-[11px] font-normal text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500">
-                                        </th>
-                                        <th class="px-2 py-2">
-                                            <input type="text" id="col-prod-stock" placeholder="الباقي..." class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-[11px] font-normal text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500">
-                                        </th>
+                                        <th class="px-2 py-2"><input type="text" id="col-prod-sku" placeholder="فلتر الكود..." class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-[11px] font-normal text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500"></th>
+                                        <th class="px-2 py-2"><input type="text" id="col-prod-name" placeholder="فلتر الاسم..." class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-[11px] font-normal text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500"></th>
+                                        <th class="px-2 py-2"><input type="text" id="col-prod-category" placeholder="فلتر الفئة..." class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-[11px] font-normal text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500"></th>
+                                        <th class="px-2 py-2"><input type="text" id="col-prod-unit" placeholder="الوحدة..." class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-[11px] font-normal text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500"></th>
+                                        <th class="px-2 py-2"><input type="text" id="col-prod-price" placeholder="السعر..." class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-[11px] font-normal text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500"></th>
+                                        <th class="px-2 py-2"><input type="text" id="col-prod-opening" placeholder="الافتتاحي..." class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-[11px] font-normal text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500"></th>
+                                        <th class="px-2 py-2"><input type="text" id="col-prod-in" placeholder="الوارد..." class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-[11px] font-normal text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500"></th>
+                                        <th class="px-2 py-2"><input type="text" id="col-prod-out" placeholder="المنصرف..." class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-[11px] font-normal text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500"></th>
+                                        <th class="px-2 py-2"><input type="text" id="col-prod-stock" placeholder="الباقي..." class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-[11px] font-normal text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500"></th>
                                         <th class="px-2 py-2">
                                             <select id="col-prod-status" class="w-full px-2 py-1.5 bg-white border border-slate-200 rounded-lg text-[11px] font-semibold text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500">
                                                 <option value="all">الكل</option>
@@ -428,18 +432,14 @@
                                         </th>
                                     </tr>
                                 </thead>
-                                <tbody id="products-table-body" class="divide-y divide-slate-100">
-                                    <!-- يتم التعبئة تلقائياً -->
-                                </tbody>
-                                <tfoot id="products-table-foot" class="bg-slate-50 font-extrabold text-xs border-t-2 border-slate-200">
-                                    <!-- إجماليات الجدول -->
-                                </tfoot>
+                                <tbody id="products-table-body" class="divide-y divide-slate-100"></tbody>
+                                <tfoot id="products-table-foot" class="bg-slate-50 font-extrabold text-xs border-t-2 border-slate-200"></tfoot>
                             </table>
                         </div>
                     </div>
                 </section>
 
-                <!-- 3. إذن إضافة (Inbound - وارد من الإنتاج) -->
+                <!-- 3. إذن إضافة (Inbound) -->
                 <section id="tab-inbound" class="tab-content hidden max-w-3xl mx-auto fade-in">
                     <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
                         <div class="p-5 bg-emerald-600 text-white flex items-center gap-3">
@@ -478,7 +478,7 @@
                                 </div>
                                 <div>
                                     <label class="block text-xs font-bold text-slate-700 mb-1.5">الكمية الواردة</label>
-                                    <input type="number" id="in-qty" min="1" step="any" required placeholder="0" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                    <input type="number" id="in-qty" min="0.01" step="any" required placeholder="0" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500">
                                 </div>
                             </div>
 
@@ -499,7 +499,7 @@
                             </div>
 
                             <div class="pt-2 flex justify-end">
-                                <button type="submit" class="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-bold flex items-center gap-2 transition shadow-md shadow-emerald-600/20">
+                                <button type="submit" class="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white rounded-xl text-sm font-bold flex items-center gap-2 transition shadow-md shadow-emerald-600/20">
                                     <i class="fa-solid fa-check-circle"></i>
                                     <span>اعتماد إذن الإضافة</span>
                                 </button>
@@ -508,7 +508,7 @@
                     </div>
                 </section>
 
-                <!-- 4. إذن صرف (Outbound - مبيعات / عملاء) -->
+                <!-- 4. إذن صرف (Outbound) -->
                 <section id="tab-outbound" class="tab-content hidden max-w-3xl mx-auto fade-in">
                     <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
                         <div class="p-5 bg-rose-600 text-white flex items-center gap-3">
@@ -547,7 +547,7 @@
                                 </div>
                                 <div>
                                     <label class="block text-xs font-bold text-slate-700 mb-1.5">الكمية المنصرفة</label>
-                                    <input type="number" id="out-qty" min="1" step="any" required placeholder="0" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold focus:outline-none focus:ring-2 focus:ring-rose-500">
+                                    <input type="number" id="out-qty" min="0.01" step="any" required placeholder="0" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold focus:outline-none focus:ring-2 focus:ring-rose-500">
                                 </div>
                             </div>
 
@@ -568,7 +568,7 @@
                             </div>
 
                             <div class="pt-2 flex justify-end">
-                                <button type="submit" class="px-6 py-3 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-bold flex items-center gap-2 transition shadow-md shadow-rose-600/20">
+                                <button type="submit" class="px-6 py-3 bg-rose-600 hover:bg-rose-700 active:scale-[0.99] text-white rounded-xl text-sm font-bold flex items-center gap-2 transition shadow-md shadow-rose-600/20">
                                     <i class="fa-solid fa-paper-plane"></i>
                                     <span>اعتماد إذن الصرف</span>
                                 </button>
@@ -579,7 +579,6 @@
 
                 <!-- 5. سجل حركات المخزن (Transactions Log) -->
                 <section id="tab-transactions" class="tab-content hidden space-y-5 fade-in">
-                    <!-- لوحة إحصائيات تفاعلية تتغير مع الفلاتر -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                         <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
                             <div>
@@ -637,7 +636,6 @@
                                 <option value="in">أذون الإضافة فقط (+)</option>
                                 <option value="out">أذون الصرف فقط (-)</option>
                             </select>
-                            <!-- فلتر البحث بالتاريخ خلال مدة محددة -->
                             <div class="flex flex-wrap items-center gap-2 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200">
                                 <span class="text-[11px] font-bold text-slate-500">من:</span>
                                 <input type="date" id="tx-date-from" title="تاريخ البداية" class="bg-transparent text-xs font-semibold text-slate-700 focus:outline-none">
@@ -648,7 +646,6 @@
                                 </button>
                             </div>
                         </div>
-                        <!-- زر حذف الحركات المحددة (للمدير فقط) -->
                         <div class="flex items-center gap-2" data-admin-only="true">
                             <button type="button" id="bulk-delete-tx-btn" onclick="deleteSelectedTransactions()" class="hidden px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold flex items-center gap-2 transition shadow-sm">
                                 <i class="fa-solid fa-trash-can"></i>
@@ -675,15 +672,10 @@
                                         <th class="px-4 py-3.5">ملاحظات</th>
                                         <th class="px-4 py-3.5 text-center no-print">إجراءات</th>
                                     </tr>
-                                    <!-- صف الفلاتر لكل عمود في سجل حركات المخزن -->
                                     <tr class="bg-slate-100/80 border-t border-slate-200/80 no-print">
                                         <th data-admin-only="true" class="px-2 py-2 text-center"></th>
-                                        <th class="px-2 py-2">
-                                            <input type="text" id="col-tx-ref" placeholder="رقم الإذن..." class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-[11px] font-normal text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500">
-                                        </th>
-                                        <th class="px-2 py-2">
-                                            <input type="text" id="col-tx-date" placeholder="التاريخ..." class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-[11px] font-normal text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500">
-                                        </th>
+                                        <th class="px-2 py-2"><input type="text" id="col-tx-ref" placeholder="رقم الإذن..." class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-[11px] font-normal text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500"></th>
+                                        <th class="px-2 py-2"><input type="text" id="col-tx-date" placeholder="التاريخ..." class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-[11px] font-normal text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500"></th>
                                         <th class="px-2 py-2">
                                             <select id="col-tx-type" class="w-full px-2 py-1.5 bg-white border border-slate-200 rounded-lg text-[11px] font-semibold text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500">
                                                 <option value="all">الكل</option>
@@ -691,21 +683,11 @@
                                                 <option value="out">صرف (-)</option>
                                             </select>
                                         </th>
-                                        <th class="px-2 py-2">
-                                            <input type="text" id="col-tx-product" placeholder="كود أو اسم الصنف..." class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-[11px] font-normal text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500">
-                                        </th>
-                                        <th class="px-2 py-2">
-                                            <input type="text" id="col-tx-qty" placeholder="الكمية..." class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-[11px] font-normal text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500">
-                                        </th>
-                                        <th class="px-2 py-2">
-                                            <input type="text" id="col-tx-party" placeholder="الجهة / العميل..." class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-[11px] font-normal text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500">
-                                        </th>
-                                        <th class="px-2 py-2">
-                                            <input type="text" id="col-tx-performer" placeholder="المسؤول..." class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-[11px] font-normal text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500">
-                                        </th>
-                                        <th class="px-2 py-2">
-                                            <input type="text" id="col-tx-notes" placeholder="ملاحظات..." class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-[11px] font-normal text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500">
-                                        </th>
+                                        <th class="px-2 py-2"><input type="text" id="col-tx-product" placeholder="كود أو اسم الصنف..." class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-[11px] font-normal text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500"></th>
+                                        <th class="px-2 py-2"><input type="text" id="col-tx-qty" placeholder="الكمية..." class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-[11px] font-normal text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500"></th>
+                                        <th class="px-2 py-2"><input type="text" id="col-tx-party" placeholder="الجهة / العميل..." class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-[11px] font-normal text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500"></th>
+                                        <th class="px-2 py-2"><input type="text" id="col-tx-performer" placeholder="المسؤول..." class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-[11px] font-normal text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500"></th>
+                                        <th class="px-2 py-2"><input type="text" id="col-tx-notes" placeholder="ملاحظات..." class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-[11px] font-normal text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500"></th>
                                         <th class="px-2 py-2 text-center">
                                             <button type="button" id="reset-tx-col-filters" title="مسح فلاتر الأعمدة" class="px-2.5 py-1.5 rounded-lg bg-slate-200/80 hover:bg-rose-100 text-slate-600 hover:text-rose-600 text-[11px] font-bold transition">
                                                 <i class="fa-solid fa-filter-circle-xmark"></i>
@@ -713,12 +695,9 @@
                                         </th>
                                     </tr>
                                 </thead>
-                                <tbody id="transactions-table-body" class="divide-y divide-slate-100">
-                                    <!-- يتم التعبئة تلقائياً -->
-                                </tbody>
+                                <tbody id="transactions-table-body" class="divide-y divide-slate-100"></tbody>
                             </table>
                         </div>
-                        <!-- شريط التنقل بين الصفحات (100 حركة لكل صفحة) -->
                         <div id="tx-pagination-bar" class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs no-print">
                             <span id="tx-pagination-info" class="text-slate-600 font-semibold">عرض 0 إلى 0 من 0 حركة</span>
                             <div class="flex items-center gap-1.5">
@@ -776,7 +755,6 @@
                         </form>
                     </div>
 
-                    <!-- جدول قائمة المسؤولين والموظفين -->
                     <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
                         <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between">
                             <h3 class="font-bold text-sm sm:text-base text-slate-800 flex items-center gap-2">
@@ -796,43 +774,53 @@
                                         <th class="px-4 py-3.5 text-center">إجراءات</th>
                                     </tr>
                                 </thead>
-                                <tbody id="users-table-body" class="divide-y divide-slate-100">
-                                    <!-- يتم التعبئة تلقائياً -->
-                                </tbody>
+                                <tbody id="users-table-body" class="divide-y divide-slate-100"></tbody>
                             </table>
                         </div>
                     </div>
                 </section>
 
-                <!-- 7. قسم الربط السحابي والنسخ الاحتياطي (Cloud & Backup) -->
+                <!-- 7. قسم النسخ الاحتياطي والاستعادة والمزامنة السحابية -->
                 <section id="tab-backup" class="tab-content hidden max-w-3xl mx-auto space-y-6 fade-in">
-                    <!-- بطاقة إعدادات Firebase السحابية -->
-                    <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
-                        <div class="flex items-center justify-between">
-                            <div>
-                                <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
-                                    <i class="fa-solid fa-fire text-amber-500"></i>
-                                    <span>إعدادات الربط السحابي (Firebase Config)</span>
-                                </h3>
-                                <p class="text-xs text-slate-500 mt-1">النظام مرتبط تلقائياً بمشروعك السحابي (<code class="bg-slate-100 px-1 rounded">order-system-26c71</code>). يمكنك تعديل الإعدادات أدناه عند الحاجة.</p>
-                            </div>
-                        </div>
-                        <div class="space-y-3">
-                            <textarea id="custom-firebase-config" rows="4" placeholder='{"apiKey": "...", "authDomain": "...", "projectId": "...", "storageBucket": "...", "messagingSenderId": "...", "appId": "..."}' class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono text-left focus:outline-none focus:ring-2 focus:ring-blue-500" dir="ltr"></textarea>
-                            <div class="flex flex-wrap items-center justify-between gap-2">
-                                <span class="text-[11px] text-slate-500">ملاحظة: تأكد من تفعيل Firestore Database و Anonymous Auth في لوحة تحكم Firebase.</span>
-                                <div class="flex flex-wrap gap-2">
-                                    <button type="button" onclick="clearCustomFirebaseConfig()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">استعادة الإعدادات المدمجة</button>
-                                    <button type="button" onclick="saveCustomFirebaseConfig()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition shadow-sm">حفظ وتفعيل الإعدادات</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
                     <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-6">
                         <div>
-                            <h3 class="text-lg font-bold text-slate-800">النسخ الاحتياطي والاستعادة (Excel XLSX)</h3>
-                            <p class="text-xs text-slate-500 mt-1">جميع البيانات محفوظة أونلاين وتظهر على كافة الأجهزة. يمكنك تصدير نسخة Excel احتياطية أو استعادتها في أي وقت.</p>
+                            <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                                <i class="fa-solid fa-cloud-check text-emerald-600"></i>
+                                <span>النسخ الاحتياطي التلقائي واليدوي (Excel XLSX)</span>
+                            </h3>
+                            <p class="text-xs text-slate-500 mt-1">يتم تحميل نسخة احتياطية كاملة تلقائياً على جهاز الكمبيوتر (PC) كل 24 ساعة.</p>
+                        </div>
+
+                        <div class="p-5 rounded-2xl border border-emerald-200 bg-emerald-50/60 space-y-4">
+                            <div class="flex flex-wrap items-center justify-between gap-3">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-11 h-11 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-lg shadow-sm shrink-0">
+                                        <i class="fa-solid fa-clock-rotate-left"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-extrabold text-sm text-slate-800 flex items-center gap-2">
+                                            <span>النسخ الاحتياطي التلقائي على الكمبيوتر (كل 24 ساعة)</span>
+                                            <span id="auto-backup-status-badge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">مُفعّل ويعمل تلقائياً</span>
+                                        </h4>
+                                        <p class="text-xs text-slate-600 mt-0.5">يتم تنزيل ملف Excel شامل لجميع الأصناف والحركات تلقائياً في مجلد التنزيلات (Downloads) على جهازك كل 24 ساعة.</p>
+                                    </div>
+                                </div>
+                                <label class="inline-flex items-center gap-2 cursor-pointer bg-white px-3 py-2 rounded-xl border border-emerald-200 shadow-2xs">
+                                    <input type="checkbox" id="auto-backup-toggle" checked onchange="toggleAutoBackup(this.checked)" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 cursor-pointer">
+                                    <span class="text-xs font-bold text-slate-700">تفعيل التحميل التلقائي</span>
+                                </label>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-emerald-200/70 text-xs">
+                                <div class="bg-white/90 px-3.5 py-2.5 rounded-xl border border-emerald-100 flex items-center justify-between">
+                                    <span class="text-slate-500 font-semibold">آخر نسخة احتياطية تلقائية:</span>
+                                    <span id="last-auto-backup-time" class="font-extrabold text-slate-800">جاري الفحص...</span>
+                                </div>
+                                <div class="bg-white/90 px-3.5 py-2.5 rounded-xl border border-emerald-100 flex items-center justify-between">
+                                    <span class="text-slate-500 font-semibold">موعد النسخة التلقائية القادمة:</span>
+                                    <span id="next-auto-backup-time" class="font-extrabold text-emerald-700">خلال 24 ساعة</span>
+                                </div>
+                            </div>
                         </div>
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -840,9 +828,9 @@
                                 <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-lg">
                                     <i class="fa-solid fa-file-excel"></i>
                                 </div>
-                                <h4 class="font-bold text-sm">تصدير نسخة احتياطية Excel</h4>
-                                <p class="text-xs text-slate-500">تحميل ملف XLSX شامل يحتوي على ورقة للأصناف وورقة لسجل الحركات.</p>
-                                <button onclick="downloadBackup()" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition">تحميل ملف النسخة (.xlsx)</button>
+                                <h4 class="font-bold text-sm">تصدير نسخة احتياطية كاملة الآن</h4>
+                                <p class="text-xs text-slate-500">تحميل ملف XLSX شامل يحتوي على كافة الأصناف، أرصدتها، وسجل الحركات بالكامل فوراً على جهازك.</p>
+                                <button onclick="downloadBackup()" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition shadow-sm">تحميل ملف النسخة (.xlsx) الآن</button>
                             </div>
 
                             <div class="p-5 rounded-2xl border border-slate-200 bg-slate-50/50 space-y-3">
@@ -850,20 +838,17 @@
                                     <i class="fa-solid fa-file-import"></i>
                                 </div>
                                 <h4 class="font-bold text-sm">استعادة نسخة من ملف Excel</h4>
-                                <p class="text-xs text-slate-500">رفع ملف نسخة احتياطية بصيغة XLSX لاسترجاع الأصناف والحركات المخزنة.</p>
-                                <label class="block w-full text-center py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold cursor-pointer transition">
+                                <p class="text-xs text-slate-500">رفع ملف نسخة احتياطية بصيغة XLSX لاسترجاع الأصناف والحركات المخزنة ورفعها للسحابة.</p>
+                                <label class="block w-full text-center py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold cursor-pointer transition shadow-sm">
                                     <span>اختر ملف Excel (.xlsx)</span>
                                     <input type="file" id="restore-file-input" accept=".xlsx,.xls" class="hidden" onchange="restoreBackup(event)">
                                 </label>
                             </div>
                         </div>
 
-                        <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
-                            <div>
-                                <h4 class="font-bold text-sm text-rose-600">إعادة ضبط المصنع</h4>
-                                <p class="text-xs text-slate-500">حذف جميع البيانات السحابية الحالية والعودة للبيانات الافتراضية التجريبية.</p>
-                            </div>
-                            <button onclick="resetSystemData()" class="px-4 py-2 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl text-xs font-bold transition">تصفير البيانات</button>
+                        <div class="pt-4 border-t border-slate-100 flex items-center gap-3 text-xs text-slate-600 bg-slate-50 p-3.5 rounded-xl border border-slate-200/70">
+                            <i class="fa-solid fa-shield-halved text-blue-600 text-base shrink-0"></i>
+                            <span><strong>حماية البيانات مُفعّلة:</strong> تم إغلاق خيار تصفير البيانات نهائياً لمنع فقدان أي أصناف أو حركات مخزنية عن طريق الخطأ.</span>
                         </div>
                     </div>
                 </section>
@@ -872,7 +857,7 @@
         </main>
     </div>
 
-    <!-- نافذة تعديل كمية حركة في السجل (Edit Transaction Modal) -->
+    <!-- نافذة تعديل كمية حركة في السجل -->
     <div id="edit-tx-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
         <div class="bg-white rounded-2xl shadow-xl max-w-md w-full overflow-hidden fade-in">
             <div class="p-5 border-b border-slate-100 flex items-center justify-between bg-slate-900 text-white">
@@ -919,7 +904,7 @@
         </div>
     </div>
 
-    <!-- نافذة إضافة / تعديل صنف (Modal) -->
+    <!-- نافذة إضافة / تعديل صنف -->
     <div id="product-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
         <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full overflow-hidden fade-in">
             <div class="p-5 border-b border-slate-100 flex items-center justify-between bg-slate-900 text-white">
@@ -981,7 +966,7 @@
         </div>
     </div>
 
-    <!-- نافذة عائمة لاختيار المنتج التام في أذون الإضافة والصرف (Product Picker Modal) -->
+    <!-- نافذة عائمة لاختيار المنتج التام -->
     <div id="product-picker-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
         <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full max-h-[85vh] flex flex-col overflow-hidden fade-in">
             <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between bg-slate-900 text-white">
@@ -999,7 +984,6 @@
                 </button>
             </div>
 
-            <!-- شريط البحث الفوري -->
             <div class="p-4 bg-slate-50 border-b border-slate-200">
                 <div class="relative">
                     <i class="fa-solid fa-magnifying-glass absolute right-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
@@ -1007,7 +991,6 @@
                 </div>
             </div>
 
-            <!-- قائمة الأصناف المتاحة -->
             <div class="overflow-y-auto flex-1 p-2 sm:p-4">
                 <table class="w-full text-right text-sm">
                     <thead class="bg-slate-100 text-slate-600 text-xs font-bold sticky top-0">
@@ -1019,9 +1002,7 @@
                             <th class="px-3 py-3 text-center rounded-l-xl">اختيار</th>
                         </tr>
                     </thead>
-                    <tbody id="picker-table-body" class="divide-y divide-slate-100">
-                        <!-- يتم التعبئة تلقائياً -->
-                    </tbody>
+                    <tbody id="picker-table-body" class="divide-y divide-slate-100"></tbody>
                 </table>
             </div>
 
@@ -1032,53 +1013,82 @@
         </div>
     </div>
 
-    <!-- كود JavaScript المتكامل (Firebase Cloud Firestore + نظام الصلاحيات + الواجهة) -->
+    <!-- كود JavaScript المتكامل (مزامنة تلقائية فورية بين جميع الأجهزة دون تدخل يدوي) -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getDatabase, ref, set, onValue, get } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+        import { getFirestore, doc, setDoc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // ==========================================
-        // 1. إعدادات Firebase المدمجة وإدارة قاعدة البيانات السحابية
+        // 1. إعدادات Firebase المدمجة (mms-seystem)
         // ==========================================
         const BUILTIN_FIREBASE_CONFIG = {
-  apiKey: "AIzaSyAg-5Aml2tRtbFVa_ki9vJvnspoFPsxhRw",
-  authDomain: "mms-seystem.firebaseapp.com",
-  databaseURL: "https://mms-seystem-default-rtdb.firebaseio.com",
-  projectId: "mms-seystem",
-  storageBucket: "mms-seystem.firebasestorage.app",
-  messagingSenderId: "340219804629",
-  appId: "1:340219804629:web:2c48792cf44de433179b5c",
-  measurementId: "G-QYB4K1Y6NJ"
-}
+            apiKey: "AIzaSyAg-5Aml2tRtbFVa_ki9vJvnspoFPsxhRw",
+            authDomain: "mms-seystem.firebaseapp.com",
+            databaseURL: "https://mms-seystem-default-rtdb.firebaseio.com",
+            projectId: "mms-seystem",
+            storageBucket: "mms-seystem.firebasestorage.app",
+            messagingSenderId: "340219804629",
+            appId: "1:340219804629:web:2c48792cf44de433179b5c",
+            measurementId: "G-QYB4K1Y6NJ"
+        };
 
         const DEFAULT_USERS = [
             { id: 'u_admin', fullName: 'المدير الرئيسي', username: 'admin', password: '123456', role: 'admin' },
             { id: 'u_staff', fullName: 'موظف المخزن', username: 'staff', password: '123456', role: 'staff' }
         ];
 
-        const defaultDatabase = {
-            products: [
-                { id: 'p1', sku: 'FG-101', name: 'غسالة ملابس أوتوماتيك 8 كيلو', category: 'أجهزة منزلية', unit: 'قطعة', price: 14500, openingStock: 10, stock: 25, minStock: 10 },
-                { id: 'p2', sku: 'FG-102', name: 'ثلاجة نوفروست 16 قدم سيلفر', category: 'أجهزة منزلية', unit: 'قطعة', price: 21000, openingStock: 12, stock: 8, minStock: 10 },
-                { id: 'p3', sku: 'FG-205', name: 'شاشة تلفزيون سمارت 55 بوصة 4K', category: 'إلكترونيات', unit: 'كرتونة', price: 16800, openingStock: 42, stock: 42, minStock: 15 },
-                { id: 'p4', sku: 'FG-309', name: 'مكيف هواء سبليت 1.5 حصان بارد', category: 'تكييف وتبريد', unit: 'قطعة', price: 19200, openingStock: 5, stock: 5, minStock: 8 }
-            ],
-            transactions: [
-                { id: 't1', ref: 'IN-2026-001', date: new Date().toISOString().split('T')[0], type: 'in', productId: 'p1', qty: 15, party: 'خط إنتاج الغسالات - وردية 1', batch: 'B-99', performedBy: 'المدير الرئيسي', notes: 'تم الفحص ومطابق للمواصفات' },
-                { id: 't2', ref: 'OUT-2026-001', date: new Date().toISOString().split('T')[0], type: 'out', productId: 'p2', qty: 4, party: 'معارض التوحيد والنور', batch: '', performedBy: 'موظف المخزن', notes: 'تسليم مندوب المبيعات' }
-            ],
+        const emptyDatabase = {
+            products: [],
+            transactions: [],
             users: JSON.parse(JSON.stringify(DEFAULT_USERS))
         };
 
-        let db = JSON.parse(JSON.stringify(defaultDatabase));
+        const LOCAL_CACHE_KEY = 'fgms_mms_cloud_cache_v2';
+        const AUTO_BACKUP_ENABLED_KEY = 'fgms_auto_backup_enabled_v1';
+        const AUTO_BACKUP_LAST_TS_KEY = 'fgms_auto_backup_last_ts_v1';
+        const BACKUP_INTERVAL_MS = 24 * 60 * 60 * 1000;
+
+        // معرف فريد لكل جلسة جهاز لتفادي تضارب الكتابة المحلية مع البث القادم من الأجهزة الأخرى
+        const CLIENT_SESSION_ID = 'dev_' + Math.random().toString(36).substring(2, 10) + '_' + Date.now();
+
+        function loadInitialLocalCache() {
+            try {
+                const cached = localStorage.getItem(LOCAL_CACHE_KEY);
+                if (cached) {
+                    const parsed = JSON.parse(cached);
+                    return {
+                        products: Array.isArray(parsed.products) ? parsed.products : [],
+                        transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
+                        users: (Array.isArray(parsed.users) && parsed.users.length > 0) ? parsed.users : JSON.parse(JSON.stringify(DEFAULT_USERS)),
+                        updatedAt: parsed.updatedAt || 0
+                    };
+                }
+            } catch (e) {
+                console.warn('Local cache read error:', e);
+            }
+            return { ...JSON.parse(JSON.stringify(emptyDatabase)), updatedAt: 0 };
+        }
+
+        let db = loadInitialLocalCache();
         let currentUser = null;
+        let rtdb = null;
+        let rtdbStateRef = null;
+        let rtdbInfoConnectedRef = null;
         let firestoreDb = null;
         let stateDocRef = null;
+        let isLocalSaving = false;
+        let lastLocalSaveTs = 0;
+        let lastAppliedCloudTs = db.updatedAt || 0;
+        let isRtdbVerified = false;
+        let isFirestoreVerified = false;
         let currentPickerMode = 'out';
         let txCurrentPage = 1;
         const TX_PAGE_SIZE = 100;
         let selectedTxIds = new Set();
+        let autoBackupTimer = null;
+        let backgroundSyncInterval = null;
 
         function getTodayStr() {
             const now = new Date();
@@ -1088,9 +1098,20 @@
             return `${year}-${month}-${day}`;
         }
 
+        function normalizeFirebaseArray(val) {
+            if (!val) return [];
+            if (Array.isArray(val)) return val.filter(item => item !== null && item !== undefined);
+            if (typeof val === 'object') {
+                return Object.values(val).filter(item => item !== null && item !== undefined);
+            }
+            return [];
+        }
+
         function migrateUsersIfNeeded(cloudData) {
-            if (Array.isArray(cloudData.users) && cloudData.users.length > 0) {
-                return cloudData.users;
+            if (!cloudData) return JSON.parse(JSON.stringify(DEFAULT_USERS));
+            const normalizedUsers = normalizeFirebaseArray(cloudData.users);
+            if (normalizedUsers.length > 0) {
+                return normalizedUsers;
             }
             if (cloudData.accounts) {
                 const list = [];
@@ -1117,126 +1138,395 @@
             return JSON.parse(JSON.stringify(DEFAULT_USERS));
         }
 
-        function resolveFirebaseConfig() {
-            const cfgEl = document.getElementById('custom-firebase-config');
-            const customRaw = localStorage.getItem('custom_fg_firebase_config');
-            if (customRaw) {
-                try {
-                    const parsed = JSON.parse(customRaw);
-                    if (parsed && parsed.apiKey && parsed.projectId) {
-                        if (cfgEl) cfgEl.value = JSON.stringify(parsed, null, 2);
-                        return parsed;
-                    }
-                } catch (e) {
-                    console.warn('Invalid custom firebase config');
-                }
-            }
-            if (cfgEl) cfgEl.value = JSON.stringify(BUILTIN_FIREBASE_CONFIG, null, 2);
-            return BUILTIN_FIREBASE_CONFIG;
-        }
-
-        function updateCloudStatus(connected, label) {
+        function updateCloudStatus(stateType, label, errorDetail = '') {
             const dot = document.getElementById('cloud-status-dot');
             const text = document.getElementById('cloud-status-text');
-            if (!dot || !text) return;
-            if (connected) {
-                dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
-                text.textContent = label || 'متصل سحابياً (Online)';
-            } else {
-                dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500';
-                text.textContent = label || 'غير متصل بالسحابة';
+            const banner = document.getElementById('cloud-error-banner');
+            const detailsEl = document.getElementById('cloud-error-details');
+
+            if (dot && text) {
+                if (stateType === 'connected') {
+                    dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0';
+                    text.textContent = label || 'بث مباشر متزامن ✓';
+                } else if (stateType === 'syncing') {
+                    dot.className = 'w-2.5 h-2.5 rounded-full bg-blue-400 animate-ping shrink-0';
+                    text.textContent = label || 'جاري البث التلقائي...';
+                } else if (stateType === 'error') {
+                    dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse shrink-0';
+                    text.textContent = label || 'خطأ في السحابة!';
+                } else {
+                    dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0';
+                    text.textContent = label || 'جاري إعادة الاتصال...';
+                }
+            }
+
+            if (banner) {
+                if (stateType === 'error' && errorDetail) {
+                    banner.classList.remove('hidden');
+                    if (detailsEl) detailsEl.innerHTML = errorDetail;
+                } else if (stateType === 'connected') {
+                    banner.classList.add('hidden');
+                }
+            }
+        }
+
+        function recalculateAllProductStocks(dataObj) {
+            if (!dataObj || !Array.isArray(dataObj.products)) return;
+            const totals = {};
+            (dataObj.transactions || []).forEach(tx => {
+                if (!totals[tx.productId]) totals[tx.productId] = { in: 0, out: 0 };
+                const q = Number(tx.qty) || 0;
+                if (tx.type === 'in') totals[tx.productId].in += q;
+                else if (tx.type === 'out') totals[tx.productId].out += q;
+            });
+
+            dataObj.products.forEach(p => {
+                const t = totals[p.id] || { in: 0, out: 0 };
+                const opening = (p.openingStock !== undefined && p.openingStock !== null && p.openingStock !== '')
+                    ? Number(p.openingStock) || 0
+                    : Math.max(0, (Number(p.stock) || 0) - t.in + t.out);
+                p.openingStock = opening;
+                p.stock = opening + t.in - t.out;
+            });
+        }
+
+        function persistLocalCache(dataObj) {
+            try {
+                localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify({
+                    products: dataObj.products || [],
+                    transactions: dataObj.transactions || [],
+                    users: dataObj.users || DEFAULT_USERS,
+                    updatedAt: dataObj.updatedAt || Date.now()
+                }));
+            } catch (e) {
+                console.warn('Local cache save error:', e);
+            }
+        }
+
+        function applyCloudSnapshotData(cloudData, forceOverride = false) {
+            if (!cloudData) return;
+
+            // تجاهل الصدى المرتد من نفس الجهاز خلال لحظة الحفظ
+            if (!forceOverride && cloudData.lastSender === CLIENT_SESSION_ID && (Date.now() - lastLocalSaveTs < 2500)) {
+                return;
+            }
+            if (!forceOverride && isLocalSaving) return;
+
+            const incomingProducts = normalizeFirebaseArray(cloudData.products);
+            const incomingTransactions = normalizeFirebaseArray(cloudData.transactions);
+            const incomingUsers = migrateUsersIfNeeded(cloudData);
+            const incomingTs = Number(cloudData.updatedAt) || 0;
+
+            const cloudIsEmpty = incomingProducts.length === 0 && incomingTransactions.length === 0;
+            const localHasData = db.products.length > 0 || db.transactions.length > 0;
+
+            // إذا كانت السحابة فارغة تماماً والجهاز الحالي به بيانات، ارفعها تلقائياً للسحابة فوراً
+            if (cloudIsEmpty && localHasData && !forceOverride) {
+                saveDatabase(db);
+                return;
+            }
+
+            // التحقق من وجود اختلاف فعلي في البيانات لتحديث الشاشة فوراً دون إزعاج
+            const prevSignature = JSON.stringify({
+                p: db.products.length,
+                t: db.transactions.length,
+                u: db.users.length,
+                lastTx: db.transactions[db.transactions.length - 1]?.id || '',
+                lastProd: db.products[db.products.length - 1]?.id || ''
+            });
+
+            db = {
+                products: incomingProducts,
+                transactions: incomingTransactions,
+                users: incomingUsers,
+                updatedAt: incomingTs || Date.now()
+            };
+            lastAppliedCloudTs = db.updatedAt;
+
+            recalculateAllProductStocks(db);
+            persistLocalCache(db);
+            populateProductSelects();
+            generateAutoRefs();
+            refreshAllViews();
+
+            const newSignature = JSON.stringify({
+                p: db.products.length,
+                t: db.transactions.length,
+                u: db.users.length,
+                lastTx: db.transactions[db.transactions.length - 1]?.id || '',
+                lastProd: db.products[db.products.length - 1]?.id || ''
+            });
+
+            // إشعار لطيف عند وصول تحديث جديد من جهاز آخر
+            if (!forceOverride && cloudData.lastSender && cloudData.lastSender !== CLIENT_SESSION_ID && prevSignature !== newSignature) {
+                showToast('🔄 تم تحديث البيانات تلقائياً من جهاز آخر متصل بالنظام', 'info');
+            }
+        }
+
+        function sanitizeForFirebase(obj) {
+            return JSON.parse(JSON.stringify(obj));
+        }
+
+        // جلب صامت تلقائي في الخلفية لضمان التزامن حتى لو كان المتصفح في وضع السكون أو ضعف الشبكة
+        async function silentAutoSyncCheck() {
+            if (isLocalSaving || !navigator.onLine) return;
+            try {
+                if (rtdbStateRef) {
+                    const snap = await get(rtdbStateRef);
+                    if (snap.exists()) {
+                        const val = snap.val();
+                        const remoteTs = Number(val.updatedAt) || 0;
+                        if (remoteTs > lastAppliedCloudTs || (db.products.length === 0 && normalizeFirebaseArray(val.products).length > 0)) {
+                            applyCloudSnapshotData(val, false);
+                        }
+                    } else if (db.products.length > 0 || db.transactions.length > 0) {
+                        saveDatabase(db);
+                    }
+                    isRtdbVerified = true;
+                    updateCloudStatus('connected', 'متصل سحابياً (تلقائي)');
+                    return;
+                }
+                if (stateDocRef) {
+                    const fsSnap = await getDoc(stateDocRef);
+                    if (fsSnap.exists()) {
+                        const val = fsSnap.data();
+                        const remoteTs = Number(val.updatedAt) || 0;
+                        if (remoteTs > lastAppliedCloudTs || (db.products.length === 0 && normalizeFirebaseArray(val.products).length > 0)) {
+                            applyCloudSnapshotData(val, false);
+                        }
+                    }
+                    isFirestoreVerified = true;
+                    updateCloudStatus('connected', 'متصل سحابياً (تلقائي)');
+                }
+            } catch (e) {
+                // تجاهل الأخطاء العابرة في الخلفية
             }
         }
 
         async function initCloudDatabase() {
-            const firebaseConfig = resolveFirebaseConfig();
-            if (!firebaseConfig) {
-                updateCloudStatus(false, 'أدخل إعدادات Firebase');
-                return;
-            }
-
+            updateCloudStatus('syncing', 'جاري الاتصال التلقائي...');
             try {
-                const app = initializeApp(firebaseConfig);
+                const app = initializeApp(BUILTIN_FIREBASE_CONFIG);
                 const auth = getAuth(app);
+
+                try {
+                    await signInAnonymously(auth);
+                } catch (authErr) {
+                    console.warn('Anonymous auth note:', authErr.code, authErr.message);
+                }
+
+                rtdb = getDatabase(app);
+                rtdbStateRef = ref(rtdb, 'mms_warehouse/main_state');
+                rtdbInfoConnectedRef = ref(rtdb, '.info/connected');
+
                 firestoreDb = getFirestore(app);
+                stateDocRef = doc(firestoreDb, 'mms_warehouse', 'main_state');
 
-                await signInAnonymously(auth);
-
-                const user = auth.currentUser;
-                if (!user) return;
-
-                const appId = typeof __app_id !== 'undefined' ? __app_id : 'finished-goods-online-app';
-                stateDocRef = doc(firestoreDb, 'artifacts', appId, 'public', 'data', 'warehouse_state', 'main');
-
-                onSnapshot(stateDocRef, async (snap) => {
-                    if (snap.exists()) {
-                        const cloudData = snap.data();
-                        db = {
-                            products: Array.isArray(cloudData.products) ? cloudData.products : [],
-                            transactions: Array.isArray(cloudData.transactions) ? cloudData.transactions : [],
-                            users: migrateUsersIfNeeded(cloudData)
-                        };
-                    } else {
-                        await setDoc(stateDocRef, db);
+                // مراقبة حالة الاتصال بالإنترنت وسيرفر Firebase وإعادة المزامنة تلقائياً فور الاتصال
+                onValue(rtdbInfoConnectedRef, (connSnap) => {
+                    const isOnline = connSnap.val() === true;
+                    if (isOnline) {
+                        updateCloudStatus('connected', 'متصل سحابياً (تلقائي)');
+                        silentAutoSyncCheck();
+                    } else if (!isFirestoreVerified) {
+                        updateCloudStatus('offline', 'جاري إعادة الاتصال...');
                     }
-                    updateCloudStatus(true, 'متصل سحابياً (Live)');
-                    populateProductSelects();
-                    generateAutoRefs();
-                    refreshAllViews();
-                }, (error) => {
-                    console.error('Firestore error:', error);
-                    updateCloudStatus(false, 'خطأ في صلاحيات السحابة');
-                    showToast('تعذر الاتصال بـ Firestore، تأكد من قواعد الأمان أو الإعدادات', 'error');
                 });
+
+                // 1. الجلب الفوري التلقائي لحظة فتح الصفحة على أي جهاز
+                let initialFetchSucceeded = false;
+
+                try {
+                    const rtdbSnap = await get(rtdbStateRef);
+                    isRtdbVerified = true;
+                    initialFetchSucceeded = true;
+                    if (rtdbSnap.exists()) {
+                        applyCloudSnapshotData(rtdbSnap.val(), true);
+                    } else if (db.products.length > 0 || db.transactions.length > 0) {
+                        await set(rtdbStateRef, sanitizeForFirebase({
+                            products: db.products,
+                            transactions: db.transactions,
+                            users: db.users,
+                            updatedAt: Date.now(),
+                            lastSender: CLIENT_SESSION_ID
+                        }));
+                    }
+                    updateCloudStatus('connected', 'متصل سحابياً (تلقائي)');
+                } catch (rtdbGetErr) {
+                    console.warn('RTDB initial get error:', rtdbGetErr.code, rtdbGetErr.message);
+                }
+
+                try {
+                    const fsSnap = await getDoc(stateDocRef);
+                    isFirestoreVerified = true;
+                    if (!initialFetchSucceeded) {
+                        initialFetchSucceeded = true;
+                        if (fsSnap.exists()) {
+                            applyCloudSnapshotData(fsSnap.data(), true);
+                        } else if (db.products.length > 0 || db.transactions.length > 0) {
+                            await setDoc(stateDocRef, sanitizeForFirebase({
+                                products: db.products,
+                                transactions: db.transactions,
+                                users: db.users,
+                                updatedAt: Date.now(),
+                                lastSender: CLIENT_SESSION_ID
+                            }));
+                        }
+                        updateCloudStatus('connected', 'متصل سحابياً (تلقائي)');
+                    } else if (fsSnap.exists() && db.products.length === 0 && db.transactions.length === 0) {
+                        applyCloudSnapshotData(fsSnap.data(), true);
+                    }
+                } catch (fsGetErr) {
+                    console.warn('Firestore initial get error:', fsGetErr.code, fsGetErr.message);
+                }
+
+                if (!initialFetchSucceeded) {
+                    updateCloudStatus(
+                        'error',
+                        'فشل الاتصال بالسحابة (مشكلة صلاحيات)',
+                        'سيرفر Firebase يرفض القراءة والكتابة حالياً (Permission Denied). يرجى فتح <b>Firebase Console</b> لمشروع <b>mms-seystem</b> ثم تفعيل <b>Anonymous Sign-in</b> في Authentication أو ضبط قواعد <b>Realtime Database / Firestore</b> لتسمح بالقراءة والكتابة (<code>".read": true, ".write": true</code>).'
+                    );
+                }
+
+                // 2. مستمع البث الحي المستمر (Realtime Database) - يعرض أي تعديل من أي جهاز فوراً
+                onValue(rtdbStateRef, (snapshot) => {
+                    isRtdbVerified = true;
+                    updateCloudStatus('connected', 'متصل سحابياً (تلقائي)');
+                    if (snapshot.exists()) {
+                        applyCloudSnapshotData(snapshot.val(), false);
+                    }
+                    checkAndRunAutoBackup();
+                }, (rtdbErr) => {
+                    isRtdbVerified = false;
+                    console.warn('RTDB permission notice:', rtdbErr.code);
+                    if (!isFirestoreVerified) {
+                        updateCloudStatus(
+                            'error',
+                            'قاعدة البيانات مغلقة (PERMISSION_DENIED)',
+                            'سيرفر Firebase يرفض القراءة والكتابة لأن قواعد الأمان (Rules) مغلقة. اضغط على زر <b>"نسخ كود Rules للإصلاح"</b> ثم افتح <b>Firebase Console &larr; Realtime Database &larr; Rules</b> والصق الكود واضغط <b>Publish</b>.'
+                        );
+                    }
+                });
+
+                // 3. مستمع البث الحي المستمر الاحتياطي (Firestore)
+                onSnapshot(stateDocRef, (snap) => {
+                    isFirestoreVerified = true;
+                    if (!isRtdbVerified) {
+                        updateCloudStatus('connected', 'متصل سحابياً (تلقائي)');
+                    }
+                    if (snap.exists() && !isRtdbVerified) {
+                        applyCloudSnapshotData(snap.data(), false);
+                    }
+                }, (fsErr) => {
+                    isFirestoreVerified = false;
+                    console.warn('Firestore permission notice:', fsErr.code);
+                    if (!isRtdbVerified) {
+                        updateCloudStatus(
+                            'error',
+                            'تعذر المزامنة السحابية (PERMISSION_DENIED)',
+                            'سيرفر السحابة يرفض الاتصال حالياً. البيانات محفوظة على هذا الجهاز، ولإظهارها تلقائياً على باقي الأجهزة افتح <b>Firebase Console</b> وفعّل القراءة والكتابة في <b>Realtime Database Rules</b>.'
+                        );
+                    }
+                });
+
+                // 4. فحص تلقائي دوري كل 5 ثوانٍ + عند العودة لتبويب المتصفح + عند عودة الإنترنت
+                if (backgroundSyncInterval) clearInterval(backgroundSyncInterval);
+                backgroundSyncInterval = setInterval(silentAutoSyncCheck, 5000);
+
+                window.addEventListener('online', () => {
+                    updateCloudStatus('syncing', 'عاد الاتصال، جاري التحديث...');
+                    silentAutoSyncCheck();
+                });
+
+                document.addEventListener('visibilitychange', () => {
+                    if (document.visibilityState === 'visible') {
+                        silentAutoSyncCheck();
+                    }
+                });
+
+                window.addEventListener('focus', () => {
+                    silentAutoSyncCheck();
+                });
+
             } catch (err) {
                 console.error('Firebase Init Error:', err);
-                updateCloudStatus(false, 'فشل تهيئة Firebase');
+                updateCloudStatus('error', 'خطأ في تهيئة السحابة', `حدث خطأ تقني: ${err.message}`);
             }
         }
 
-        async function saveDatabase(data = db) {
-            if (!stateDocRef) {
-                showToast('النظام غير متصل بقاعدة البيانات السحابية حالياً', 'warning');
-                return;
-            }
-            try {
-                await setDoc(stateDocRef, {
-                    products: data.products,
-                    transactions: data.transactions,
-                    users: data.users || DEFAULT_USERS,
-                    updatedAt: new Date().toISOString()
-                });
-            } catch (e) {
-                console.error(e);
-                showToast('حدث خطأ أثناء حفظ البيانات على السيرفر السحابي', 'error');
-            }
-        }
-
-        window.saveCustomFirebaseConfig = function() {
-            const raw = document.getElementById('custom-firebase-config').value.trim();
-            if (!raw) {
-                showToast('يرجى لصق كود إعدادات Firebase بصيغة JSON أولاً', 'warning');
-                return;
-            }
-            try {
-                const cleaned = raw.replace(/^const\s+firebaseConfig\s*=\s*/, '').replace(/;$/, '');
-                const parsed = Function('"use strict";return (' + cleaned + ')')();
-                if (!parsed || !parsed.apiKey || !parsed.projectId) {
-                    throw new Error('Missing keys');
+        window.copyFirebaseRulesSnippet = function() {
+            const rulesText = JSON.stringify({
+                rules: {
+                    ".read": true,
+                    ".write": true
                 }
-                localStorage.setItem('custom_fg_firebase_config', JSON.stringify(parsed));
-                showToast('تم حفظ إعدادات Firebase! جاري إعادة تحميل النظام...');
-                setTimeout(() => location.reload(), 900);
+            }, null, 2);
+
+            const textarea = document.createElement('textarea');
+            textarea.value = rulesText;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('تم نسخ كود Rules بنجاح! افتح Firebase Console -> Realtime Database -> Rules والصقه ثم اضغط Publish', 'success');
             } catch (e) {
-                showToast('صيغة كود Firebase غير صحيحة، تأكد من نسخ الكائن { apiKey: ... } كاملاً', 'error');
+                showToast('يرجى نسخ الكود يدوياً من صفحة النسخ الاحتياطي', 'warning');
             }
+            document.body.removeChild(textarea);
         };
 
-        window.clearCustomFirebaseConfig = function() {
-            localStorage.removeItem('custom_fg_firebase_config');
-            showToast('تمت استعادة إعدادات Firebase المدمجة (order-system-26c71)');
-            setTimeout(() => location.reload(), 800);
-        };
+        function saveDatabase(data = db) {
+            recalculateAllProductStocks(data);
+            const nowTs = Date.now();
+            data.updatedAt = nowTs;
+            lastAppliedCloudTs = nowTs;
+            persistLocalCache(data);
+            lastLocalSaveTs = nowTs;
+            isLocalSaving = true;
+
+            const payload = sanitizeForFirebase({
+                products: data.products || [],
+                transactions: data.transactions || [],
+                users: data.users || DEFAULT_USERS,
+                updatedAt: nowTs,
+                lastSender: CLIENT_SESSION_ID
+            });
+
+            const promises = [];
+            if (rtdbStateRef) {
+                promises.push(set(rtdbStateRef, payload));
+            }
+            if (stateDocRef) {
+                promises.push(setDoc(stateDocRef, payload));
+            }
+
+            if (promises.length > 0) {
+                updateCloudStatus('syncing', 'جاري البث التلقائي...');
+                Promise.allSettled(promises).then((results) => {
+                    isLocalSaving = false;
+                    const anySuccess = results.some(r => r.status === 'fulfilled');
+                    if (anySuccess) {
+                        updateCloudStatus('connected', 'تم البث لجميع الأجهزة ✓');
+                        setTimeout(() => updateCloudStatus('connected', 'متصل سحابياً (تلقائي)'), 1800);
+                    } else {
+                        const firstErr = results.find(r => r.status === 'rejected')?.reason;
+                        const errMsg = firstErr ? (firstErr.code || firstErr.message) : 'Permission Denied';
+                        console.error('Cloud save rejected:', results);
+                        updateCloudStatus(
+                            'error',
+                            'فشل البث السحابي!',
+                            `تم الحفظ على هذا الكمبيوتر فقط، لكن السحابة رفضت الحفظ بسبب: <b>${errMsg}</b>. لن تظهر هذه التعديلات على الأجهزة الأخرى إلا بعد ضبط قواعد Firebase.`
+                        );
+                        showToast('تنبيه: تم الحفظ محلياً فقط، السحابة رفضت رفع البيانات!', 'error');
+                    }
+                });
+            } else {
+                isLocalSaving = false;
+            }
+            return true;
+        }
 
         // ==========================================
         // 2. نظام تسجيل الدخول والصلاحيات وإدارة المسؤولين (Auth & RBAC)
@@ -1290,6 +1580,7 @@
             applyRolePermissions();
             switchTab('dashboard');
             showToast(`مرحباً بك يا ${currentUser.fullName}`);
+            checkAndRunAutoBackup();
         });
 
         window.logoutUser = function() {
@@ -1300,7 +1591,7 @@
             showToast('تم تسجيل الخروج بنجاح', 'info');
         };
 
-        document.getElementById('add-user-form').addEventListener('submit', async (e) => {
+        document.getElementById('add-user-form').addEventListener('submit', (e) => {
             e.preventDefault();
             if (!currentUser || currentUser.role !== 'admin') return;
 
@@ -1330,10 +1621,10 @@
                 role
             });
 
-            await saveDatabase();
+            saveDatabase();
             e.target.reset();
             renderUsersTable();
-            showToast(`تمت إضافة حساب "${fullName}" بنجاح`);
+            showToast(`تمت إضافة حساب "${fullName}" وبثه تلقائياً لجميع الأجهزة`);
         });
 
         function renderUsersTable() {
@@ -1395,9 +1686,9 @@
             if (!confirmed) return;
 
             db.users = db.users.filter(u => u.id !== userId);
-            await saveDatabase();
+            saveDatabase();
             renderUsersTable();
-            showToast('تم حذف الحساب بنجاح', 'info');
+            showToast('تم حذف الحساب وتحديث جميع الأجهزة تلقائياً', 'info');
         };
 
         // ==========================================
@@ -1405,12 +1696,13 @@
         // ==========================================
         function showToast(message, type = 'success') {
             const container = document.getElementById('toast-container');
+            if (!container) return;
             const toast = document.createElement('div');
             const colors = {
-                success: 'bg-emerald-600 text-white',
-                error: 'bg-rose-600 text-white',
-                warning: 'bg-amber-500 text-white',
-                info: 'bg-slate-800 text-white'
+                success: 'bg-emerald-600 text-white border border-emerald-400',
+                error: 'bg-rose-600 text-white border border-rose-400',
+                warning: 'bg-amber-500 text-white border border-amber-300',
+                info: 'bg-slate-800 text-white border border-slate-600'
             };
             const icons = {
                 success: 'fa-circle-check',
@@ -1419,13 +1711,14 @@
                 info: 'fa-circle-info'
             };
 
-            toast.className = `${colors[type] || colors.info} px-4 py-3 rounded-xl shadow-lg flex items-center gap-3 text-xs font-bold pointer-events-auto fade-in`;
-            toast.innerHTML = `<i class="fa-solid ${icons[type]} text-base"></i><span class="flex-1 leading-relaxed">${message}</span>`;
+            toast.className = `${colors[type] || colors.info} px-4 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 text-xs sm:text-sm font-bold pointer-events-auto fade-in`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type]} text-lg shrink-0"></i><span class="flex-1 leading-relaxed">${message}</span>`;
             container.appendChild(toast);
 
             setTimeout(() => {
                 toast.style.opacity = '0';
-                toast.style.transition = 'opacity 0.3s ease';
+                toast.style.transform = 'translateY(-6px)';
+                toast.style.transition = 'all 0.3s ease';
                 setTimeout(() => toast.remove(), 300);
             }, 3500);
         }
@@ -1461,7 +1754,7 @@
             outbound: { title: 'Production Output', subtitle: 'صرف منتجات تامة من المخزن للعملاء والفروع' },
             transactions: { title: 'FG Movement Log', subtitle: 'متابعة كافة أذون الإضافة والصرف بالتفصيل' },
             admins: { title: 'User & Role Management', subtitle: 'إضافة وحذف حسابات الموظفين والمسؤولين وتحديد الصلاحيات' },
-            backup: { title: 'الربط السحابي والنسخ الاحتياطي', subtitle: 'إعدادات Firebase وتصدير/استعادة بيانات Excel' }
+            backup: { title: 'النسخ الاحتياطي والاستعادة', subtitle: 'المزامنة السحابية المباشرة وتصدير واستعادة بيانات Excel' }
         };
 
         function switchTab(tabId) {
@@ -1494,6 +1787,10 @@
 
             if (tabId === 'inbound' || tabId === 'outbound') {
                 generateAutoRefs();
+            }
+
+            if (tabId === 'backup') {
+                updateAutoBackupUI();
             }
 
             if (window.innerWidth < 768) {
@@ -1553,6 +1850,9 @@
             renderProductsTable();
             renderTransactionsTable();
             renderUsersTable();
+            if (!document.getElementById('product-picker-modal').classList.contains('hidden')) {
+                renderProductPickerTable();
+            }
         }
 
         function renderDashboard() {
@@ -1787,7 +2087,7 @@
             const tfoot = document.getElementById('products-table-foot');
 
             if (filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="11" class="px-4 py-8 text-center text-slate-400">لا توجد أصناف مطابقة للبحث</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="11" class="px-4 py-8 text-center text-slate-400">لا توجد أصناف مسجلة أو مطابقة للبحث</td></tr>`;
                 if (tfoot) tfoot.innerHTML = '';
                 return;
             }
@@ -1901,7 +2201,7 @@
             modal.classList.remove('flex');
         }
 
-        document.getElementById('product-form').addEventListener('submit', async (e) => {
+        document.getElementById('product-form').addEventListener('submit', (e) => {
             e.preventDefault();
             const id = document.getElementById('prod-id').value;
             const sku = document.getElementById('prod-sku').value.trim();
@@ -1922,7 +2222,7 @@
                 const index = db.products.findIndex(p => p.id === id);
                 if (index !== -1) {
                     db.products[index] = { ...db.products[index], sku, category, name, unit, price, minStock };
-                    showToast('تم تحديث بيانات الصنف بنجاح');
+                    showToast('تم تحديث بيانات الصنف وبثه لجميع الأجهزة تلقائياً');
                 }
             } else {
                 db.products.push({
@@ -1936,10 +2236,10 @@
                     stock,
                     minStock
                 });
-                showToast('تمت إضافة المنتج التام بنجاح');
+                showToast('تمت إضافة المنتج التام وبثه لجميع الأجهزة تلقائياً');
             }
 
-            await saveDatabase();
+            saveDatabase();
             closeProductModal();
             populateProductSelects();
             refreshAllViews();
@@ -1958,10 +2258,10 @@
             if (!confirmed) return;
 
             db.products = db.products.filter(p => p.id !== id);
-            await saveDatabase();
+            saveDatabase();
             populateProductSelects();
             refreshAllViews();
-            showToast('تم حذف الصنف بنجاح', 'info');
+            showToast('تم حذف الصنف وتحديث جميع الأجهزة تلقائياً', 'info');
         }
 
         function downloadProductsTemplate() {
@@ -2006,7 +2306,7 @@
             }
 
             const reader = new FileReader();
-            reader.onload = async (e) => {
+            reader.onload = (e) => {
                 try {
                     const data = new Uint8Array(e.target.result);
                     const workbook = XLSX.read(data, { type: 'array' });
@@ -2065,10 +2365,10 @@
                     if (addedCount === 0 && updatedCount === 0) {
                         showToast('لم يتم العثور على أعمدة صالحة (تأكد من وجود عمود "كود الصنف" و "اسم المنتج")', 'error');
                     } else {
-                        await saveDatabase();
+                        saveDatabase();
                         populateProductSelects();
                         refreshAllViews();
-                        showToast(`تم الاستيراد بنجاح: إضافة ${addedCount} صنف وتحديث ${updatedCount} صنف`);
+                        showToast(`تم الاستيراد والبث الفوري: إضافة ${addedCount} صنف وتحديث ${updatedCount} صنف`);
                     }
                 } catch (err) {
                     console.error(err);
@@ -2082,6 +2382,44 @@
         // ==========================================
         // 7. أذون الإضافة والصرف والنافذة العائمة
         // ==========================================
+        function resetInboundFormFields() {
+            const form = document.getElementById('inbound-form');
+            if (form) form.reset();
+
+            document.getElementById('in-product').value = '';
+            const inDisplay = document.getElementById('in-product-display');
+            if (inDisplay) {
+                inDisplay.textContent = '-- اضغط لاختيار المنتج التام أو البحث عنه --';
+                inDisplay.classList.add('text-slate-500');
+                inDisplay.classList.remove('text-slate-900', 'font-bold');
+            }
+            const inHint = document.getElementById('in-stock-hint');
+            if (inHint) inHint.textContent = '';
+
+            const inDateEl = document.getElementById('in-date');
+            if (inDateEl) inDateEl.value = getTodayStr();
+            generateAutoRefs();
+        }
+
+        function resetOutboundFormFields() {
+            const form = document.getElementById('outbound-form');
+            if (form) form.reset();
+
+            document.getElementById('out-product').value = '';
+            const outDisplay = document.getElementById('out-product-display');
+            if (outDisplay) {
+                outDisplay.textContent = '-- اضغط لاختيار المنتج التام أو البحث عنه --';
+                outDisplay.classList.add('text-slate-500');
+                outDisplay.classList.remove('text-slate-900', 'font-bold');
+            }
+            const outHint = document.getElementById('out-stock-hint');
+            if (outHint) outHint.textContent = '';
+
+            const outDateEl = document.getElementById('out-date');
+            if (outDateEl) outDateEl.value = getTodayStr();
+            generateAutoRefs();
+        }
+
         function populateProductSelects() {
             const inProdId = document.getElementById('in-product').value;
             const inDisplay = document.getElementById('in-product-display');
@@ -2159,7 +2497,7 @@
             document.getElementById('picker-count-label').textContent = `الأصناف المعروضة: ${filtered.length} من ${db.products.length}`;
 
             if (filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400">لا توجد منتجات مطابقة لعبارة البحث "${query}"</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400">لا توجد منتجات مسجلة أو مطابقة للبحث</td></tr>`;
                 return;
             }
 
@@ -2241,10 +2579,10 @@
             }
         }
 
-        document.getElementById('inbound-form').addEventListener('submit', async (e) => {
+        document.getElementById('inbound-form').addEventListener('submit', (e) => {
             e.preventDefault();
             const ref = document.getElementById('in-ref').value.trim();
-            const date = document.getElementById('in-date').value;
+            const date = document.getElementById('in-date').value || getTodayStr();
             const productId = document.getElementById('in-product').value;
             const qty = parseFloat(document.getElementById('in-qty').value);
             const party = document.getElementById('in-source').value.trim();
@@ -2273,10 +2611,15 @@
             }
 
             const product = db.products.find(p => p.id === productId);
-            if (!product) return;
+            if (!product) {
+                showToast('الصنف المحدد غير موجود، يرجى إعادة اختياره', 'error');
+                return;
+            }
 
-            product.stock = Number(product.stock) + qty;
-            const performerName = currentUser ? (currentUser.fullName || currentUser.username) : 'غير محدد';
+            const prodName = product.name;
+            const prodUnit = product.unit;
+            const performerName = currentUser ? (currentUser.fullName || currentUser.username) : 'المدير الرئيسي';
+
             db.transactions.push({
                 id: 'tx_' + Date.now(),
                 ref,
@@ -2290,24 +2633,16 @@
                 notes: batch ? `تشغيلة: ${batch} | ${notes}` : notes
             });
 
-            await saveDatabase();
-            e.target.reset();
-            document.getElementById('in-product').value = '';
-            const inDisplay = document.getElementById('in-product-display');
-            inDisplay.textContent = '-- اضغط لاختيار المنتج التام أو البحث عنه --';
-            inDisplay.classList.add('text-slate-500');
-            inDisplay.classList.remove('text-slate-900', 'font-bold');
-
-            generateAutoRefs();
-            populateProductSelects();
+            saveDatabase();
+            resetInboundFormFields();
             refreshAllViews();
-            showToast(`تم تسجيل إذن الإضافة (${ref}) وإضافة ${qty} ${product.unit} للرصيد`);
+            showToast(`✅ تم اعتماد إذن الإضافة (${ref}) لصنف "${prodName}" بكمية (${qty} ${prodUnit}) وبثه فوراً`, 'success');
         });
 
-        document.getElementById('outbound-form').addEventListener('submit', async (e) => {
+        document.getElementById('outbound-form').addEventListener('submit', (e) => {
             e.preventDefault();
             const ref = document.getElementById('out-ref').value.trim();
-            const date = document.getElementById('out-date').value;
+            const date = document.getElementById('out-date').value || getTodayStr();
             const productId = document.getElementById('out-product').value;
             const qty = parseFloat(document.getElementById('out-qty').value);
             const party = document.getElementById('out-customer').value.trim();
@@ -2336,15 +2671,20 @@
             }
 
             const product = db.products.find(p => p.id === productId);
-            if (!product) return;
+            if (!product) {
+                showToast('الصنف المحدد غير موجود، يرجى إعادة اختياره', 'error');
+                return;
+            }
 
             if (qty > Number(product.stock)) {
                 showToast(`الكمية المطلوبة (${qty}) أكبر من الرصيد المتاح بالمخزن (${product.stock})!`, 'error');
                 return;
             }
 
-            product.stock = Number(product.stock) - qty;
-            const performerName = currentUser ? (currentUser.fullName || currentUser.username) : 'غير محدد';
+            const prodName = product.name;
+            const prodUnit = product.unit;
+            const performerName = currentUser ? (currentUser.fullName || currentUser.username) : 'المدير الرئيسي';
+
             db.transactions.push({
                 id: 'tx_' + Date.now(),
                 ref,
@@ -2358,18 +2698,10 @@
                 notes: invoice ? `فاتورة: ${invoice} | ${notes}` : notes
             });
 
-            await saveDatabase();
-            e.target.reset();
-            document.getElementById('out-product').value = '';
-            const outDisplay = document.getElementById('out-product-display');
-            outDisplay.textContent = '-- اضغط لاختيار المنتج التام أو البحث عنه --';
-            outDisplay.classList.add('text-slate-500');
-            outDisplay.classList.remove('text-slate-900', 'font-bold');
-
-            generateAutoRefs();
-            populateProductSelects();
+            saveDatabase();
+            resetOutboundFormFields();
             refreshAllViews();
-            showToast(`تم اعتماد إذن الصرف (${ref}) وخصم ${qty} ${product.unit} من المخزن`);
+            showToast(`✅ تم اعتماد إذن الصرف (${ref}) لصنف "${prodName}" بكمية (${qty} ${prodUnit}) وبثه فوراً`, 'success');
         });
 
         // ==========================================
@@ -2638,7 +2970,7 @@
             modal.classList.remove('flex');
         };
 
-        document.getElementById('edit-tx-form').addEventListener('submit', async (e) => {
+        document.getElementById('edit-tx-form').addEventListener('submit', (e) => {
             e.preventDefault();
             if (!currentUser || currentUser.role !== 'admin') return;
 
@@ -2678,11 +3010,11 @@
             }
 
             tx.qty = newQty;
-            await saveDatabase();
+            saveDatabase();
             closeEditTxModal();
             populateProductSelects();
             refreshAllViews();
-            showToast('تم تعديل كمية الحركة وتحديث رصيد المخزن سحابياً بنجاح');
+            showToast('تم تعديل كمية الحركة وتحديث جميع الأجهزة تلقائياً');
         });
 
         async function deleteTransaction(txId) {
@@ -2707,11 +3039,11 @@
 
             db.transactions = db.transactions.filter(t => t.id !== txId);
             selectedTxIds.delete(txId);
-            await saveDatabase();
+            saveDatabase();
             populateProductSelects();
             generateAutoRefs();
             refreshAllViews();
-            showToast('تم إلغاء الحركة وتعديل رصيد المخزن', 'info');
+            showToast('تم إلغاء الحركة وتعديل رصيد المخزن على جميع الأجهزة', 'info');
         }
 
         window.deleteSelectedTransactions = async function() {
@@ -2740,11 +3072,11 @@
 
             db.transactions = db.transactions.filter(t => !selectedTxIds.has(t.id));
             selectedTxIds.clear();
-            await saveDatabase();
+            saveDatabase();
             populateProductSelects();
             generateAutoRefs();
             refreshAllViews();
-            showToast(`تم حذف ${count} حركة وتحديث أرصدة المخزن بنجاح`, 'info');
+            showToast(`تم حذف ${count} حركة وتحديث أرصدة المخزن على جميع الأجهزة`, 'info');
         };
 
         document.getElementById('tx-select-all')?.addEventListener('change', (e) => {
@@ -2786,7 +3118,7 @@
         });
 
         // ==========================================
-        // 9. التصدير، النسخ الاحتياطي Excel، والتهيئة
+        // 9. التصدير، النسخ الاحتياطي التلقائي كل 24 ساعة، والاستعادة
         // ==========================================
         function getNextSerialRef(type, prefixDefault) {
             const year = new Date().getFullYear();
@@ -2894,22 +3226,40 @@
             showToast('تم تصدير ملف Excel بنجاح');
         }
 
-        function downloadBackup() {
+        function generateAndDownloadFullBackup(isAutomatic = false) {
             if (typeof XLSX === 'undefined') {
-                showToast('مكتبة Excel غير متاحة حالياً', 'error');
-                return;
+                if (!isAutomatic) showToast('مكتبة Excel غير متاحة حالياً', 'error');
+                return false;
             }
 
-            const productsData = db.products.map(p => ({
-                'المعرف': p.id,
-                'كود الصنف': p.sku,
-                'اسم المنتج': p.name,
-                'الفئة': p.category,
-                'الوحدة': p.unit,
-                'السعر': p.price,
-                'الرصيد': p.stock,
-                'الحد الأدنى': p.minStock
-            }));
+            const cumulativeTotals = {};
+            db.transactions.forEach(tx => {
+                if (!cumulativeTotals[tx.productId]) {
+                    cumulativeTotals[tx.productId] = { totalIn: 0, totalOut: 0 };
+                }
+                const q = Number(tx.qty) || 0;
+                if (tx.type === 'in') cumulativeTotals[tx.productId].totalIn += q;
+                else if (tx.type === 'out') cumulativeTotals[tx.productId].totalOut += q;
+            });
+
+            const productsData = db.products.map(p => {
+                const totals = cumulativeTotals[p.id] || { totalIn: 0, totalOut: 0 };
+                const openingStock = getProductOpeningStock(p, totals);
+                const remainingStock = openingStock + totals.totalIn - totals.totalOut;
+                return {
+                    'المعرف': p.id,
+                    'كود الصنف': p.sku,
+                    'اسم المنتج': p.name,
+                    'الفئة': p.category,
+                    'الوحدة': p.unit,
+                    'السعر': p.price,
+                    'الرصيد الافتتاحي': openingStock,
+                    'إجمالي الوارد': totals.totalIn,
+                    'إجمالي المنصرف': totals.totalOut,
+                    'الباقي من الرصيد': remainingStock,
+                    'الحد الأدنى': p.minStock
+                };
+            });
 
             const transactionsData = db.transactions.map(t => {
                 const prod = db.products.find(p => p.id === t.productId);
@@ -2935,8 +3285,107 @@
             XLSX.utils.book_append_sheet(wb, wsProducts, 'الأصناف');
             XLSX.utils.book_append_sheet(wb, wsTransactions, 'الحركات');
 
-            XLSX.writeFile(wb, `نسخة_احتياطية_مخزن_التام_${getTodayStr()}.xlsx`);
-            showToast('تم تحميل النسخة الاحتياطية بصيغة Excel (.xlsx) بنجاح');
+            const now = new Date();
+            const timeSuffix = `${String(now.getHours()).padStart(2, '0')}-${String(now.getMinutes()).padStart(2, '0')}`;
+            const prefix = isAutomatic ? 'نسخة_احتياطية_تلقائية_24ساعة' : 'نسخة_احتياطية_مخزن_التام';
+            XLSX.writeFile(wb, `${prefix}_${getTodayStr()}_${timeSuffix}.xlsx`);
+
+            localStorage.setItem(AUTO_BACKUP_LAST_TS_KEY, String(Date.now()));
+            updateAutoBackupUI();
+            return true;
+        }
+
+        function downloadBackup() {
+            const success = generateAndDownloadFullBackup(false);
+            if (success) {
+                showToast('تم تحميل النسخة الاحتياطية الكاملة بصيغة Excel (.xlsx) على جهازك بنجاح');
+            }
+        }
+
+        function isAutoBackupEnabled() {
+            const stored = localStorage.getItem(AUTO_BACKUP_ENABLED_KEY);
+            return stored === null ? true : stored === 'true';
+        }
+
+        window.toggleAutoBackup = function(enabled) {
+            localStorage.setItem(AUTO_BACKUP_ENABLED_KEY, String(enabled));
+            updateAutoBackupUI();
+            if (enabled) {
+                showToast('تم تفعيل النسخ الاحتياطي التلقائي كل 24 ساعة بنجاح', 'success');
+                checkAndRunAutoBackup();
+            } else {
+                showToast('تم إيقاف التحميل التلقائي مؤقتاً', 'info');
+            }
+        };
+
+        function formatTimestampArabic(ts) {
+            if (!ts || isNaN(ts)) return 'لم يتم بعد';
+            const d = new Date(Number(ts));
+            return d.toLocaleString('ar-EG', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        function updateAutoBackupUI() {
+            const enabled = isAutoBackupEnabled();
+            const toggleEl = document.getElementById('auto-backup-toggle');
+            const badgeEl = document.getElementById('auto-backup-status-badge');
+            const lastEl = document.getElementById('last-auto-backup-time');
+            const nextEl = document.getElementById('next-auto-backup-time');
+
+            if (toggleEl) toggleEl.checked = enabled;
+            if (badgeEl) {
+                if (enabled) {
+                    badgeEl.textContent = 'مُفعّل ويعمل تلقائياً';
+                    badgeEl.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700';
+                } else {
+                    badgeEl.textContent = 'متوقف مؤقتاً';
+                    badgeEl.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 text-slate-600';
+                }
+            }
+
+            const lastTs = parseInt(localStorage.getItem(AUTO_BACKUP_LAST_TS_KEY) || '0', 10);
+            if (lastEl) {
+                lastEl.textContent = lastTs > 0 ? formatTimestampArabic(lastTs) : 'سيتم الإنشاء تلقائياً الآن';
+            }
+            if (nextEl) {
+                if (!enabled) {
+                    nextEl.textContent = 'متوقف';
+                } else if (lastTs > 0) {
+                    nextEl.textContent = formatTimestampArabic(lastTs + BACKUP_INTERVAL_MS);
+                } else {
+                    nextEl.textContent = 'فوراً عند توفر البيانات';
+                }
+            }
+        }
+
+        function checkAndRunAutoBackup() {
+            updateAutoBackupUI();
+            if (!isAutoBackupEnabled()) return;
+
+            if (!currentUser) return;
+            if ((db.products.length === 0) && (db.transactions.length === 0)) return;
+
+            const lastTs = parseInt(localStorage.getItem(AUTO_BACKUP_LAST_TS_KEY) || '0', 10);
+            const now = Date.now();
+
+            if (!lastTs || (now - lastTs >= BACKUP_INTERVAL_MS)) {
+                const downloaded = generateAndDownloadFullBackup(true);
+                if (downloaded) {
+                    showToast('💾 تم إنشاء وتحميل النسخة الاحتياطية التلقائية (كل 24 ساعة) على جهاز الكمبيوتر بنجاح', 'success');
+                }
+            }
+        }
+
+        function startAutoBackupScheduler() {
+            if (autoBackupTimer) clearInterval(autoBackupTimer);
+            autoBackupTimer = setInterval(() => {
+                checkAndRunAutoBackup();
+            }, 5 * 60 * 1000);
         }
 
         function restoreBackup(event) {
@@ -2949,7 +3398,7 @@
             }
 
             const reader = new FileReader();
-            reader.onload = async (e) => {
+            reader.onload = (e) => {
                 try {
                     const data = new Uint8Array(e.target.result);
                     const workbook = XLSX.read(data, { type: 'array' });
@@ -3008,11 +3457,11 @@
 
                     db.products = restoredProducts;
                     db.transactions = restoredTransactions;
-                    await saveDatabase();
+                    saveDatabase();
                     populateProductSelects();
                     generateAutoRefs();
                     refreshAllViews();
-                    showToast(`تمت استعادة النسخة الاحتياطية بنجاح (${restoredProducts.length} صنف و ${restoredTransactions.length} حركة)`);
+                    showToast(`تمت استعادة النسخة وبثها تلقائياً لجميع الأجهزة (${restoredProducts.length} صنف و ${restoredTransactions.length} حركة)`);
                 } catch (err) {
                     console.error(err);
                     showToast('فشل قراءة ملف Excel، تأكد من اختيار ملف نسخة احتياطية صالح', 'error');
@@ -3022,22 +3471,6 @@
             reader.readAsArrayBuffer(file);
         }
 
-        async function resetSystemData() {
-            const confirmed = await customConfirm(
-                'إعادة ضبط المصنع',
-                'سيتم مسح كافة الأصناف والحركات الحالية واستعادة البيانات الافتراضية التجريبية. هل أنت متأكد؟'
-            );
-            if (!confirmed) return;
-
-            db = JSON.parse(JSON.stringify(defaultDatabase));
-            await saveDatabase();
-            populateProductSelects();
-            generateAutoRefs();
-            refreshAllViews();
-            showToast('تمت إعادة ضبط النظام للبيانات الافتراضية', 'info');
-        }
-
-        // ربط الدوال العامة بنافذة المتصفح لتعمل مع أزرار HTML
         window.switchTab = switchTab;
         window.exportToExcel = exportToExcel;
         window.downloadProductsTemplate = downloadProductsTemplate;
@@ -3052,7 +3485,6 @@
         window.deleteTransaction = deleteTransaction;
         window.downloadBackup = downloadBackup;
         window.restoreBackup = restoreBackup;
-        window.resetSystemData = resetSystemData;
 
         // ==========================================
         // 10. التهيئة الأولية عند تشغيل الصفحة
@@ -3081,6 +3513,8 @@
             populateProductSelects();
             generateAutoRefs();
             refreshAllViews();
+            updateAutoBackupUI();
+            startAutoBackupScheduler();
             initCloudDatabase();
         });
     </script>
