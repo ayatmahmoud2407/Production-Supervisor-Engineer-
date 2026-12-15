@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FGMS</title>
+    <title>نظام إدارة مخازن المنتجات التامة (أونلاين)</title>
     <!-- خط Cairo من Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -63,7 +63,7 @@
                 <div class="w-14 h-14 rounded-2xl bg-white/15 backdrop-blur-sm flex items-center justify-center text-2xl mx-auto shadow-lg">
                     <i class="fa-solid fa-boxes-stacked"></i>
                 </div>
-                <h2 class="text-xl font-extrabold">FGMS</h2>
+                <h2 class="text-xl font-extrabold">نظام إدارة مخازن التام</h2>
                 <p class="text-xs text-blue-200">تسجيل الدخول للوصول إلى قاعدة البيانات السحابية</p>
             </div>
             <form id="login-form" class="p-6 sm:p-7 space-y-4">
@@ -103,6 +103,43 @@
                 <button id="confirm-cancel-btn" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">إلغاء</button>
                 <button id="confirm-ok-btn" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 transition shadow-sm">تأكيد</button>
             </div>
+        </div>
+    </div>
+
+    <!-- نافذة التحقق من باسورد المدير لتعديل أو حذف صنف -->
+    <div id="product-auth-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden fade-in">
+            <div class="p-5 bg-slate-900 text-white flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+                    <div>
+                        <h3 id="product-auth-title" class="font-bold text-base">تأكيد صلاحية المدير</h3>
+                        <p id="product-auth-subtitle" class="text-xs text-slate-300">أدخل كلمة مرور المدير للمتابعة</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeProductAuthModal()" class="text-slate-400 hover:text-white p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <form id="product-auth-form" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">كلمة مرور المدير</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-key absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                        <input type="password" id="product-auth-password" required autocomplete="off" placeholder="أدخل كلمة المرور..." class="w-full pr-10 pl-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <p id="product-auth-error" class="hidden text-xs font-bold text-rose-600 mt-1.5">كلمة المرور غير صحيحة! يرجى المحاولة مرة أخرى.</p>
+                </div>
+                <div class="pt-2 flex justify-end gap-3 border-t border-slate-100">
+                    <button type="button" onclick="closeProductAuthModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">إلغاء</button>
+                    <button type="submit" id="product-auth-submit-btn" class="px-5 py-2 rounded-xl text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 transition shadow-sm flex items-center gap-2">
+                        <i class="fa-solid fa-check"></i>
+                        <span>تأكيد ومتابعة</span>
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
 
@@ -1013,10 +1050,10 @@
         </div>
     </div>
 
-    <!-- كود JavaScript المتكامل (مزامنة تلقائية فورية بين جميع الأجهزة دون تدخل يدوي) -->
+    <!-- كود JavaScript المتكامل (مزامنة تلقائية فورية حقيقية بدون تحديث الصفحة) -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getDatabase, ref, set, onValue, get } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
         import { getFirestore, doc, setDoc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
@@ -1062,13 +1099,14 @@
                         products: Array.isArray(parsed.products) ? parsed.products : [],
                         transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
                         users: (Array.isArray(parsed.users) && parsed.users.length > 0) ? parsed.users : JSON.parse(JSON.stringify(DEFAULT_USERS)),
-                        updatedAt: parsed.updatedAt || 0
+                        updatedAt: parsed.updatedAt || 0,
+                        revisionId: parsed.revisionId || ''
                     };
                 }
             } catch (e) {
                 console.warn('Local cache read error:', e);
             }
-            return { ...JSON.parse(JSON.stringify(emptyDatabase)), updatedAt: 0 };
+            return { ...JSON.parse(JSON.stringify(emptyDatabase)), updatedAt: 0, revisionId: '' };
         }
 
         let db = loadInitialLocalCache();
@@ -1080,7 +1118,7 @@
         let stateDocRef = null;
         let isLocalSaving = false;
         let lastLocalSaveTs = 0;
-        let lastAppliedCloudTs = db.updatedAt || 0;
+        let lastAppliedRevisionId = db.revisionId || '';
         let isRtdbVerified = false;
         let isFirestoreVerified = false;
         let currentPickerMode = 'out';
@@ -1089,6 +1127,7 @@
         let selectedTxIds = new Set();
         let autoBackupTimer = null;
         let backgroundSyncInterval = null;
+        let lastCloudAlertTs = 0;
 
         function getTodayStr() {
             const now = new Date();
@@ -1105,6 +1144,18 @@
                 return Object.values(val).filter(item => item !== null && item !== undefined);
             }
             return [];
+        }
+
+        // حساب بصمة محتوى البيانات لاكتشاف أي تغيير فوري حتى لو اختلفت ساعات الأجهزة
+        function computeDataFingerprint(productsArr, transactionsArr, usersArr) {
+            const pList = productsArr || [];
+            const tList = transactionsArr || [];
+            const uList = usersArr || [];
+            const pSum = pList.reduce((acc, p) => acc + (Number(p.openingStock) || 0) + (Number(p.price) || 0), 0);
+            const tSum = tList.reduce((acc, t) => acc + (Number(t.qty) || 0), 0);
+            const lastP = pList.length > 0 ? `${pList[pList.length - 1].id}_${pList[pList.length - 1].name}` : '';
+            const lastT = tList.length > 0 ? `${tList[tList.length - 1].id}_${tList[tList.length - 1].qty}` : '';
+            return `${pList.length}|${tList.length}|${uList.length}|${pSum}|${tSum}|${lastP}|${lastT}`;
         }
 
         function migrateUsersIfNeeded(cloudData) {
@@ -1196,7 +1247,8 @@
                     products: dataObj.products || [],
                     transactions: dataObj.transactions || [],
                     users: dataObj.users || DEFAULT_USERS,
-                    updatedAt: dataObj.updatedAt || Date.now()
+                    updatedAt: dataObj.updatedAt || Date.now(),
+                    revisionId: dataObj.revisionId || ''
                 }));
             } catch (e) {
                 console.warn('Local cache save error:', e);
@@ -1206,8 +1258,8 @@
         function applyCloudSnapshotData(cloudData, forceOverride = false) {
             if (!cloudData) return;
 
-            // تجاهل الصدى المرتد من نفس الجهاز خلال لحظة الحفظ
-            if (!forceOverride && cloudData.lastSender === CLIENT_SESSION_ID && (Date.now() - lastLocalSaveTs < 2500)) {
+            // تجاهل الصدى المرتد من نفس الجلسة خلال لحظة الإرسال فقط
+            if (!forceOverride && cloudData.lastSender === CLIENT_SESSION_ID && (Date.now() - lastLocalSaveTs < 1500)) {
                 return;
             }
             if (!forceOverride && isLocalSaving) return;
@@ -1215,7 +1267,7 @@
             const incomingProducts = normalizeFirebaseArray(cloudData.products);
             const incomingTransactions = normalizeFirebaseArray(cloudData.transactions);
             const incomingUsers = migrateUsersIfNeeded(cloudData);
-            const incomingTs = Number(cloudData.updatedAt) || 0;
+            const incomingRevision = cloudData.revisionId || '';
 
             const cloudIsEmpty = incomingProducts.length === 0 && incomingTransactions.length === 0;
             const localHasData = db.products.length > 0 || db.transactions.length > 0;
@@ -1226,22 +1278,22 @@
                 return;
             }
 
-            // التحقق من وجود اختلاف فعلي في البيانات لتحديث الشاشة فوراً دون إزعاج
-            const prevSignature = JSON.stringify({
-                p: db.products.length,
-                t: db.transactions.length,
-                u: db.users.length,
-                lastTx: db.transactions[db.transactions.length - 1]?.id || '',
-                lastProd: db.products[db.products.length - 1]?.id || ''
-            });
+            const currentFingerprint = computeDataFingerprint(db.products, db.transactions, db.users);
+            const incomingFingerprint = computeDataFingerprint(incomingProducts, incomingTransactions, incomingUsers);
+
+            // تجاهل التحديث المكرر إذا كانت البيانات مطابقة تماماً
+            if (!forceOverride && currentFingerprint === incomingFingerprint && incomingRevision === lastAppliedRevisionId) {
+                return;
+            }
 
             db = {
                 products: incomingProducts,
                 transactions: incomingTransactions,
                 users: incomingUsers,
-                updatedAt: incomingTs || Date.now()
+                updatedAt: Date.now(),
+                revisionId: incomingRevision
             };
-            lastAppliedCloudTs = db.updatedAt;
+            lastAppliedRevisionId = incomingRevision;
 
             recalculateAllProductStocks(db);
             persistLocalCache(db);
@@ -1249,17 +1301,12 @@
             generateAutoRefs();
             refreshAllViews();
 
-            const newSignature = JSON.stringify({
-                p: db.products.length,
-                t: db.transactions.length,
-                u: db.users.length,
-                lastTx: db.transactions[db.transactions.length - 1]?.id || '',
-                lastProd: db.products[db.products.length - 1]?.id || ''
-            });
-
-            // إشعار لطيف عند وصول تحديث جديد من جهاز آخر
-            if (!forceOverride && cloudData.lastSender && cloudData.lastSender !== CLIENT_SESSION_ID && prevSignature !== newSignature) {
-                showToast('🔄 تم تحديث البيانات تلقائياً من جهاز آخر متصل بالنظام', 'info');
+            // تنبيه مرئي فوري عند وصول حركة أو تعديل من جهاز آخر
+            if (!forceOverride && cloudData.lastSender && cloudData.lastSender !== CLIENT_SESSION_ID && currentFingerprint !== incomingFingerprint) {
+                if (Date.now() - lastCloudAlertTs > 2000) {
+                    lastCloudAlertTs = Date.now();
+                    showToast('⚡ تم تحديث البيانات لحظياً من جهاز آخر متصل بالنظام', 'info');
+                }
             }
         }
 
@@ -1267,39 +1314,30 @@
             return JSON.parse(JSON.stringify(obj));
         }
 
-        // جلب صامت تلقائي في الخلفية لضمان التزامن حتى لو كان المتصفح في وضع السكون أو ضعف الشبكة
+        // جلب صامت فوري كل ثانيتين لضمان عدم الحاجة لتحديث الصفحة أبداً على أي متصفح أو جهاز
         async function silentAutoSyncCheck() {
             if (isLocalSaving || !navigator.onLine) return;
             try {
                 if (rtdbStateRef) {
                     const snap = await get(rtdbStateRef);
                     if (snap.exists()) {
-                        const val = snap.val();
-                        const remoteTs = Number(val.updatedAt) || 0;
-                        if (remoteTs > lastAppliedCloudTs || (db.products.length === 0 && normalizeFirebaseArray(val.products).length > 0)) {
-                            applyCloudSnapshotData(val, false);
-                        }
+                        applyCloudSnapshotData(snap.val(), false);
                     } else if (db.products.length > 0 || db.transactions.length > 0) {
                         saveDatabase(db);
                     }
                     isRtdbVerified = true;
-                    updateCloudStatus('connected', 'متصل سحابياً (تلقائي)');
-                    return;
+                    updateCloudStatus('connected', 'متصل سحابياً (مباشر)');
                 }
-                if (stateDocRef) {
+                if (stateDocRef && !isRtdbVerified) {
                     const fsSnap = await getDoc(stateDocRef);
                     if (fsSnap.exists()) {
-                        const val = fsSnap.data();
-                        const remoteTs = Number(val.updatedAt) || 0;
-                        if (remoteTs > lastAppliedCloudTs || (db.products.length === 0 && normalizeFirebaseArray(val.products).length > 0)) {
-                            applyCloudSnapshotData(val, false);
-                        }
+                        applyCloudSnapshotData(fsSnap.data(), false);
                     }
                     isFirestoreVerified = true;
-                    updateCloudStatus('connected', 'متصل سحابياً (تلقائي)');
+                    updateCloudStatus('connected', 'متصل سحابياً (مباشر)');
                 }
             } catch (e) {
-                // تجاهل الأخطاء العابرة في الخلفية
+                // تجاهل الأخطاء العابرة
             }
         }
 
@@ -1309,12 +1347,7 @@
                 const app = initializeApp(BUILTIN_FIREBASE_CONFIG);
                 const auth = getAuth(app);
 
-                try {
-                    await signInAnonymously(auth);
-                } catch (authErr) {
-                    console.warn('Anonymous auth note:', authErr.code, authErr.message);
-                }
-
+                // تشغيل الاتصال بقاعدتي البيانات بالتوازي مع محاولة المصادقة المجهولة دون تعطيل البث اللحظي
                 rtdb = getDatabase(app);
                 rtdbStateRef = ref(rtdb, 'mms_warehouse/main_state');
                 rtdbInfoConnectedRef = ref(rtdb, '.info/connected');
@@ -1322,83 +1355,17 @@
                 firestoreDb = getFirestore(app);
                 stateDocRef = doc(firestoreDb, 'mms_warehouse', 'main_state');
 
-                // مراقبة حالة الاتصال بالإنترنت وسيرفر Firebase وإعادة المزامنة تلقائياً فور الاتصال
-                onValue(rtdbInfoConnectedRef, (connSnap) => {
-                    const isOnline = connSnap.val() === true;
-                    if (isOnline) {
-                        updateCloudStatus('connected', 'متصل سحابياً (تلقائي)');
-                        silentAutoSyncCheck();
-                    } else if (!isFirestoreVerified) {
-                        updateCloudStatus('offline', 'جاري إعادة الاتصال...');
-                    }
-                });
-
-                // 1. الجلب الفوري التلقائي لحظة فتح الصفحة على أي جهاز
-                let initialFetchSucceeded = false;
-
-                try {
-                    const rtdbSnap = await get(rtdbStateRef);
-                    isRtdbVerified = true;
-                    initialFetchSucceeded = true;
-                    if (rtdbSnap.exists()) {
-                        applyCloudSnapshotData(rtdbSnap.val(), true);
-                    } else if (db.products.length > 0 || db.transactions.length > 0) {
-                        await set(rtdbStateRef, sanitizeForFirebase({
-                            products: db.products,
-                            transactions: db.transactions,
-                            users: db.users,
-                            updatedAt: Date.now(),
-                            lastSender: CLIENT_SESSION_ID
-                        }));
-                    }
-                    updateCloudStatus('connected', 'متصل سحابياً (تلقائي)');
-                } catch (rtdbGetErr) {
-                    console.warn('RTDB initial get error:', rtdbGetErr.code, rtdbGetErr.message);
-                }
-
-                try {
-                    const fsSnap = await getDoc(stateDocRef);
-                    isFirestoreVerified = true;
-                    if (!initialFetchSucceeded) {
-                        initialFetchSucceeded = true;
-                        if (fsSnap.exists()) {
-                            applyCloudSnapshotData(fsSnap.data(), true);
-                        } else if (db.products.length > 0 || db.transactions.length > 0) {
-                            await setDoc(stateDocRef, sanitizeForFirebase({
-                                products: db.products,
-                                transactions: db.transactions,
-                                users: db.users,
-                                updatedAt: Date.now(),
-                                lastSender: CLIENT_SESSION_ID
-                            }));
-                        }
-                        updateCloudStatus('connected', 'متصل سحابياً (تلقائي)');
-                    } else if (fsSnap.exists() && db.products.length === 0 && db.transactions.length === 0) {
-                        applyCloudSnapshotData(fsSnap.data(), true);
-                    }
-                } catch (fsGetErr) {
-                    console.warn('Firestore initial get error:', fsGetErr.code, fsGetErr.message);
-                }
-
-                if (!initialFetchSucceeded) {
-                    updateCloudStatus(
-                        'error',
-                        'فشل الاتصال بالسحابة (مشكلة صلاحيات)',
-                        'سيرفر Firebase يرفض القراءة والكتابة حالياً (Permission Denied). يرجى فتح <b>Firebase Console</b> لمشروع <b>mms-seystem</b> ثم تفعيل <b>Anonymous Sign-in</b> في Authentication أو ضبط قواعد <b>Realtime Database / Firestore</b> لتسمح بالقراءة والكتابة (<code>".read": true, ".write": true</code>).'
-                    );
-                }
-
-                // 2. مستمع البث الحي المستمر (Realtime Database) - يعرض أي تعديل من أي جهاز فوراً
+                // تفعيل مستمع البث اللحظي الفوري (Realtime Database WebSocket) مباشرة
                 onValue(rtdbStateRef, (snapshot) => {
                     isRtdbVerified = true;
-                    updateCloudStatus('connected', 'متصل سحابياً (تلقائي)');
+                    updateCloudStatus('connected', 'متصل سحابياً (مباشر)');
                     if (snapshot.exists()) {
                         applyCloudSnapshotData(snapshot.val(), false);
                     }
                     checkAndRunAutoBackup();
                 }, (rtdbErr) => {
                     isRtdbVerified = false;
-                    console.warn('RTDB permission notice:', rtdbErr.code);
+                    console.warn('RTDB listener notice:', rtdbErr.code);
                     if (!isFirestoreVerified) {
                         updateCloudStatus(
                             'error',
@@ -1408,18 +1375,18 @@
                     }
                 });
 
-                // 3. مستمع البث الحي المستمر الاحتياطي (Firestore)
-                onSnapshot(stateDocRef, (snap) => {
+                // تفعيل مستمع البث اللحظي الثاني (Firestore Real-time Snapshot) بالتوازي
+                onSnapshot(stateDocRef, { includeMetadataChanges: false }, (snap) => {
                     isFirestoreVerified = true;
                     if (!isRtdbVerified) {
-                        updateCloudStatus('connected', 'متصل سحابياً (تلقائي)');
+                        updateCloudStatus('connected', 'متصل سحابياً (مباشر)');
                     }
-                    if (snap.exists() && !isRtdbVerified) {
+                    if (snap.exists() && !snap.metadata.hasPendingWrites) {
                         applyCloudSnapshotData(snap.data(), false);
                     }
                 }, (fsErr) => {
                     isFirestoreVerified = false;
-                    console.warn('Firestore permission notice:', fsErr.code);
+                    console.warn('Firestore listener notice:', fsErr.code);
                     if (!isRtdbVerified) {
                         updateCloudStatus(
                             'error',
@@ -1429,9 +1396,30 @@
                     }
                 });
 
-                // 4. فحص تلقائي دوري كل 5 ثوانٍ + عند العودة لتبويب المتصفح + عند عودة الإنترنت
+                // مراقبة حالة اتصال السيرفر وإعادة المزامنة فوراً
+                onValue(rtdbInfoConnectedRef, (connSnap) => {
+                    const isOnline = connSnap.val() === true;
+                    if (isOnline) {
+                        updateCloudStatus('connected', 'متصل سحابياً (مباشر)');
+                        silentAutoSyncCheck();
+                    } else if (!isFirestoreVerified) {
+                        updateCloudStatus('offline', 'جاري إعادة الاتصال...');
+                    }
+                });
+
+                // المصادقة المجهولة في الخلفية وإعادة الجلب الفوري فور إتمامها
+                signInAnonymously(auth).then(() => {
+                    silentAutoSyncCheck();
+                }).catch((authErr) => {
+                    console.warn('Anonymous auth note:', authErr.code);
+                });
+
+                // سحب فوري أولي عند فتح الصفحة
+                await silentAutoSyncCheck();
+
+                // نبضة مزامنة فورية كل ثانيتين لضمان عدم الحاجة لأي تحديث يدوي للصفحة نهائياً
                 if (backgroundSyncInterval) clearInterval(backgroundSyncInterval);
-                backgroundSyncInterval = setInterval(silentAutoSyncCheck, 5000);
+                backgroundSyncInterval = setInterval(silentAutoSyncCheck, 2000);
 
                 window.addEventListener('online', () => {
                     updateCloudStatus('syncing', 'عاد الاتصال، جاري التحديث...');
@@ -1480,8 +1468,10 @@
         function saveDatabase(data = db) {
             recalculateAllProductStocks(data);
             const nowTs = Date.now();
+            const newRevisionId = CLIENT_SESSION_ID + '_' + nowTs + '_' + Math.random().toString(36).substring(2, 6);
             data.updatedAt = nowTs;
-            lastAppliedCloudTs = nowTs;
+            data.revisionId = newRevisionId;
+            lastAppliedRevisionId = newRevisionId;
             persistLocalCache(data);
             lastLocalSaveTs = nowTs;
             isLocalSaving = true;
@@ -1491,6 +1481,7 @@
                 transactions: data.transactions || [],
                 users: data.users || DEFAULT_USERS,
                 updatedAt: nowTs,
+                revisionId: newRevisionId,
                 lastSender: CLIENT_SESSION_ID
             });
 
@@ -1509,7 +1500,7 @@
                     const anySuccess = results.some(r => r.status === 'fulfilled');
                     if (anySuccess) {
                         updateCloudStatus('connected', 'تم البث لجميع الأجهزة ✓');
-                        setTimeout(() => updateCloudStatus('connected', 'متصل سحابياً (تلقائي)'), 1800);
+                        setTimeout(() => updateCloudStatus('connected', 'متصل سحابياً (مباشر)'), 1500);
                     } else {
                         const firstErr = results.find(r => r.status === 'rejected')?.reason;
                         const errMsg = firstErr ? (firstErr.code || firstErr.message) : 'Permission Denied';
@@ -2247,22 +2238,92 @@
 
         function editProduct(id) {
             const product = db.products.find(p => p.id === id);
-            if (product) openProductModal(product);
+            if (!product) return;
+            requestProductManagerAuth('edit', () => {
+                openProductModal(product);
+            });
         }
 
         async function deleteProduct(id) {
             const product = db.products.find(p => p.id === id);
             if (!product) return;
 
-            const confirmed = await customConfirm('حذف منتج تام', `هل أنت متأكد من حذف الصنف "${product.name}"؟ لن يتم حذف حركاته التاريخية.`);
-            if (!confirmed) return;
+            requestProductManagerAuth('delete', async () => {
+                const confirmed = await customConfirm('حذف منتج تام', `هل أنت متأكد من حذف الصنف "${product.name}"؟ لن يتم حذف حركاته التاريخية.`);
+                if (!confirmed) return;
 
-            db.products = db.products.filter(p => p.id !== id);
-            saveDatabase();
-            populateProductSelects();
-            refreshAllViews();
-            showToast('تم حذف الصنف وتحديث جميع الأجهزة تلقائياً', 'info');
+                db.products = db.products.filter(p => p.id !== id);
+                saveDatabase();
+                populateProductSelects();
+                refreshAllViews();
+                showToast('تم حذف الصنف وتحديث جميع الأجهزة تلقائياً', 'info');
+            });
         }
+
+        // ==========================================
+        // التحقق بكلمة مرور المدير قبل تعديل أو حذف صنف
+        // ==========================================
+        const PRODUCT_MANAGER_PASS = 'ATA@1354';
+        let pendingProductAuthCallback = null;
+
+        function requestProductManagerAuth(actionType, onAuthorized) {
+            if (!currentUser || currentUser.role !== 'admin') {
+                showToast('تعديل وحذف الأصناف متاح للمدير فقط بعد إدخال كلمة المرور', 'warning');
+                return;
+            }
+
+            pendingProductAuthCallback = onAuthorized;
+            const modal = document.getElementById('product-auth-modal');
+            const titleEl = document.getElementById('product-auth-title');
+            const subtitleEl = document.getElementById('product-auth-subtitle');
+            const submitBtn = document.getElementById('product-auth-submit-btn');
+            const inputEl = document.getElementById('product-auth-password');
+            const errEl = document.getElementById('product-auth-error');
+
+            if (actionType === 'delete') {
+                titleEl.textContent = 'تأكيد كلمة مرور المدير لحذف الصنف';
+                subtitleEl.textContent = 'لن يتم حذف الصنف إلا بعد إدخال كلمة مرور المدير الصحيحة';
+                submitBtn.className = 'px-5 py-2 rounded-xl text-sm font-bold text-white bg-rose-600 hover:bg-rose-700 transition shadow-sm flex items-center gap-2';
+            } else {
+                titleEl.textContent = 'تأكيد كلمة مرور المدير لتعديل الصنف';
+                subtitleEl.textContent = 'لن يتم تعديل بيانات الصنف إلا بعد إدخال كلمة مرور المدير الصحيحة';
+                submitBtn.className = 'px-5 py-2 rounded-xl text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 transition shadow-sm flex items-center gap-2';
+            }
+
+            errEl.classList.add('hidden');
+            inputEl.value = '';
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => inputEl.focus(), 80);
+        }
+
+        window.closeProductAuthModal = function() {
+            const modal = document.getElementById('product-auth-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.getElementById('product-auth-password').value = '';
+            document.getElementById('product-auth-error').classList.add('hidden');
+            pendingProductAuthCallback = null;
+        };
+
+        document.getElementById('product-auth-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const enteredPass = document.getElementById('product-auth-password').value;
+            const errEl = document.getElementById('product-auth-error');
+
+            if (enteredPass !== PRODUCT_MANAGER_PASS) {
+                errEl.classList.remove('hidden');
+                document.getElementById('product-auth-password').focus();
+                showToast('كلمة مرور المدير غير صحيحة!', 'error');
+                return;
+            }
+
+            const callbackToRun = pendingProductAuthCallback;
+            window.closeProductAuthModal();
+            if (typeof callbackToRun === 'function') {
+                callbackToRun();
+            }
+        });
 
         function downloadProductsTemplate() {
             if (typeof XLSX === 'undefined') {
