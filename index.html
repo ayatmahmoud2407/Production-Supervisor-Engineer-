@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FGMS</title>
+    <title>نظام إدارة مخازن المنتجات التامة (أونلاين)</title>
     <!-- خط Cairo من Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -308,7 +308,7 @@
                         <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
                             <div>
                                 <p class="text-xs font-bold text-slate-400">القيمة التقديرية للمخزون</p>
-                                <h3 id="stat-total-value" class="text-2xl font-extrabold text-indigo-600 mt-1">0-</h3>
+                                <h3 id="stat-total-value" class="text-2xl font-extrabold text-indigo-600 mt-1">0 ج.م</h3>
                             </div>
                             <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl">
                                 <i class="fa-solid fa-coins"></i>
@@ -885,7 +885,7 @@
 
                         <div class="pt-4 border-t border-slate-100 flex items-center gap-3 text-xs text-slate-600 bg-slate-50 p-3.5 rounded-xl border border-slate-200/70">
                             <i class="fa-solid fa-shield-halved text-blue-600 text-base shrink-0"></i>
-                            <span><strong>حماية البيانات مُفعّلة:</strong> تم إغلاق خيار تصفير البيانات نهائياً لمنع فقدان أي أصناف أو حركات مخزنية عن طريق الخطأ.</span>
+                            <span><strong>حماية البيانات مُفعّلة:</strong> تم إغلاق خيار تصفير البيانات نهائياً، وإضافة حماية زمنية لمنع استبدال البيانات الأحدث ببيانات أقدم.</span>
                         </div>
                     </div>
                 </section>
@@ -1050,12 +1050,11 @@
         </div>
     </div>
 
-    <!-- كود JavaScript المتكامل (مزامنة تلقائية فورية حقيقية بدون تحديث الصفحة) -->
+    <!-- كود JavaScript المتكامل (مزامنة تلقائية فورية مؤمنة عبر Realtime Database فقط) -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getDatabase, ref, set, onValue, get } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
-        import { getFirestore, doc, setDoc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // ==========================================
         // 1. إعدادات Firebase المدمجة (mms-seystem)
@@ -1072,8 +1071,8 @@
         };
 
         const DEFAULT_USERS = [
-            { id: 'u_admin', fullName: 'المدير الرئيسي', username: 'admin', password: '123456', role: 'admin' },
-            { id: 'u_staff', fullName: 'موظف المخزن', username: 'staff', password: '123456', role: 'staff' }
+            { id: 'u_admin', fullName: 'المدير الرئيسي', username: 'admin', password: 'Admin@2026', role: 'admin' },
+            { id: 'u_staff', fullName: 'موظف المخزن', username: 'staff', password: 'Staff@2026', role: 'staff' }
         ];
 
         const emptyDatabase = {
@@ -1114,13 +1113,11 @@
         let rtdb = null;
         let rtdbStateRef = null;
         let rtdbInfoConnectedRef = null;
-        let firestoreDb = null;
-        let stateDocRef = null;
         let isLocalSaving = false;
         let lastLocalSaveTs = 0;
         let lastAppliedRevisionId = db.revisionId || '';
         let isRtdbVerified = false;
-        let isFirestoreVerified = false;
+        let isInitialCloudLoadDone = false;
         let currentPickerMode = 'out';
         let txCurrentPage = 1;
         const TX_PAGE_SIZE = 100;
@@ -1146,7 +1143,7 @@
             return [];
         }
 
-        // حساب بصمة محتوى البيانات لاكتشاف أي تغيير فوري حتى لو اختلفت ساعات الأجهزة
+        // حساب بصمة محتوى البيانات لاكتشاف أي تغيير فوري
         function computeDataFingerprint(productsArr, transactionsArr, usersArr) {
             const pList = productsArr || [];
             const tList = transactionsArr || [];
@@ -1268,13 +1265,22 @@
             const incomingTransactions = normalizeFirebaseArray(cloudData.transactions);
             const incomingUsers = migrateUsersIfNeeded(cloudData);
             const incomingRevision = cloudData.revisionId || '';
+            const incomingUpdatedAt = Number(cloudData.updatedAt) || 0;
+            const localUpdatedAt = Number(db.updatedAt) || 0;
 
             const cloudIsEmpty = incomingProducts.length === 0 && incomingTransactions.length === 0;
             const localHasData = db.products.length > 0 || db.transactions.length > 0;
 
             // إذا كانت السحابة فارغة تماماً والجهاز الحالي به بيانات، ارفعها تلقائياً للسحابة فوراً
             if (cloudIsEmpty && localHasData && !forceOverride) {
+                isInitialCloudLoadDone = true;
                 saveDatabase(db);
+                return;
+            }
+
+            // حماية زمنية صارمة: لا تسمح لبيانات أقدم باستبدال بيانات أحدث محلياً
+            if (!forceOverride && localHasData && incomingUpdatedAt > 0 && localUpdatedAt > 0 && incomingUpdatedAt < localUpdatedAt) {
+                console.warn('Ignored older cloud snapshot to prevent data loss.', { incomingUpdatedAt, localUpdatedAt });
                 return;
             }
 
@@ -1283,6 +1289,7 @@
 
             // تجاهل التحديث المكرر إذا كانت البيانات مطابقة تماماً
             if (!forceOverride && currentFingerprint === incomingFingerprint && incomingRevision === lastAppliedRevisionId) {
+                isInitialCloudLoadDone = true;
                 return;
             }
 
@@ -1290,10 +1297,11 @@
                 products: incomingProducts,
                 transactions: incomingTransactions,
                 users: incomingUsers,
-                updatedAt: Date.now(),
+                updatedAt: incomingUpdatedAt || Date.now(),
                 revisionId: incomingRevision
             };
             lastAppliedRevisionId = incomingRevision;
+            isInitialCloudLoadDone = true;
 
             recalculateAllProductStocks(db);
             persistLocalCache(db);
@@ -1314,7 +1322,7 @@
             return JSON.parse(JSON.stringify(obj));
         }
 
-        // جلب صامت فوري كل ثانيتين لضمان عدم الحاجة لتحديث الصفحة أبداً على أي متصفح أو جهاز
+        // جلب صامت فوري كل 5 ثوانٍ من Realtime Database فقط لضمان الاستقرار
         async function silentAutoSyncCheck() {
             if (isLocalSaving || !navigator.onLine) return;
             try {
@@ -1323,17 +1331,12 @@
                     if (snap.exists()) {
                         applyCloudSnapshotData(snap.val(), false);
                     } else if (db.products.length > 0 || db.transactions.length > 0) {
+                        isInitialCloudLoadDone = true;
                         saveDatabase(db);
+                    } else {
+                        isInitialCloudLoadDone = true;
                     }
                     isRtdbVerified = true;
-                    updateCloudStatus('connected', 'متصل سحابياً (مباشر)');
-                }
-                if (stateDocRef && !isRtdbVerified) {
-                    const fsSnap = await getDoc(stateDocRef);
-                    if (fsSnap.exists()) {
-                        applyCloudSnapshotData(fsSnap.data(), false);
-                    }
-                    isFirestoreVerified = true;
                     updateCloudStatus('connected', 'متصل سحابياً (مباشر)');
                 }
             } catch (e) {
@@ -1347,53 +1350,29 @@
                 const app = initializeApp(BUILTIN_FIREBASE_CONFIG);
                 const auth = getAuth(app);
 
-                // تشغيل الاتصال بقاعدتي البيانات بالتوازي مع محاولة المصادقة المجهولة دون تعطيل البث اللحظي
+                // الاعتماد على Realtime Database فقط لمنع تضارب البيانات بين قاعدتين
                 rtdb = getDatabase(app);
                 rtdbStateRef = ref(rtdb, 'mms_warehouse/main_state');
                 rtdbInfoConnectedRef = ref(rtdb, '.info/connected');
 
-                firestoreDb = getFirestore(app);
-                stateDocRef = doc(firestoreDb, 'mms_warehouse', 'main_state');
-
-                // تفعيل مستمع البث اللحظي الفوري (Realtime Database WebSocket) مباشرة
+                // تفعيل مستمع البث اللحظي الفوري (Realtime Database WebSocket)
                 onValue(rtdbStateRef, (snapshot) => {
                     isRtdbVerified = true;
                     updateCloudStatus('connected', 'متصل سحابياً (مباشر)');
                     if (snapshot.exists()) {
                         applyCloudSnapshotData(snapshot.val(), false);
+                    } else {
+                        isInitialCloudLoadDone = true;
                     }
                     checkAndRunAutoBackup();
                 }, (rtdbErr) => {
                     isRtdbVerified = false;
                     console.warn('RTDB listener notice:', rtdbErr.code);
-                    if (!isFirestoreVerified) {
-                        updateCloudStatus(
-                            'error',
-                            'قاعدة البيانات مغلقة (PERMISSION_DENIED)',
-                            'سيرفر Firebase يرفض القراءة والكتابة لأن قواعد الأمان (Rules) مغلقة. اضغط على زر <b>"نسخ كود Rules للإصلاح"</b> ثم افتح <b>Firebase Console &larr; Realtime Database &larr; Rules</b> والصق الكود واضغط <b>Publish</b>.'
-                        );
-                    }
-                });
-
-                // تفعيل مستمع البث اللحظي الثاني (Firestore Real-time Snapshot) بالتوازي
-                onSnapshot(stateDocRef, { includeMetadataChanges: false }, (snap) => {
-                    isFirestoreVerified = true;
-                    if (!isRtdbVerified) {
-                        updateCloudStatus('connected', 'متصل سحابياً (مباشر)');
-                    }
-                    if (snap.exists() && !snap.metadata.hasPendingWrites) {
-                        applyCloudSnapshotData(snap.data(), false);
-                    }
-                }, (fsErr) => {
-                    isFirestoreVerified = false;
-                    console.warn('Firestore listener notice:', fsErr.code);
-                    if (!isRtdbVerified) {
-                        updateCloudStatus(
-                            'error',
-                            'تعذر المزامنة السحابية (PERMISSION_DENIED)',
-                            'سيرفر السحابة يرفض الاتصال حالياً. البيانات محفوظة على هذا الجهاز، ولإظهارها تلقائياً على باقي الأجهزة افتح <b>Firebase Console</b> وفعّل القراءة والكتابة في <b>Realtime Database Rules</b>.'
-                        );
-                    }
+                    updateCloudStatus(
+                        'error',
+                        'قاعدة البيانات مغلقة (PERMISSION_DENIED)',
+                        'سيرفر Firebase يرفض القراءة والكتابة لأن قواعد الأمان (Rules) مغلقة. اضغط على زر <b>"نسخ كود Rules للإصلاح"</b> ثم افتح <b>Firebase Console &larr; Realtime Database &larr; Rules</b> والصق الكود واضغط <b>Publish</b>.'
+                    );
                 });
 
                 // مراقبة حالة اتصال السيرفر وإعادة المزامنة فوراً
@@ -1402,7 +1381,7 @@
                     if (isOnline) {
                         updateCloudStatus('connected', 'متصل سحابياً (مباشر)');
                         silentAutoSyncCheck();
-                    } else if (!isFirestoreVerified) {
+                    } else {
                         updateCloudStatus('offline', 'جاري إعادة الاتصال...');
                     }
                 });
@@ -1417,9 +1396,9 @@
                 // سحب فوري أولي عند فتح الصفحة
                 await silentAutoSyncCheck();
 
-                // نبضة مزامنة فورية كل ثانيتين لضمان عدم الحاجة لأي تحديث يدوي للصفحة نهائياً
+                // نبضة مزامنة صامتة كل 5 ثوانٍ لتقليل الضغط ومنع التضارب
                 if (backgroundSyncInterval) clearInterval(backgroundSyncInterval);
-                backgroundSyncInterval = setInterval(silentAutoSyncCheck, 2000);
+                backgroundSyncInterval = setInterval(silentAutoSyncCheck, 5000);
 
                 window.addEventListener('online', () => {
                     updateCloudStatus('syncing', 'عاد الاتصال، جاري التحديث...');
@@ -1476,6 +1455,15 @@
             lastLocalSaveTs = nowTs;
             isLocalSaving = true;
 
+            // حماية قصوى: منع رفع مصفوفات فارغة فوق قاعدة البيانات قبل إتمام التحميل الأولي
+            const isLocalEmpty = (!data.products || data.products.length === 0) && (!data.transactions || data.transactions.length === 0);
+            if (!isInitialCloudLoadDone && isLocalEmpty) {
+                isLocalSaving = false;
+                console.warn('Blocked empty save before initial cloud load completed.');
+                showToast('جاري مزامنة البيانات من السحابة أولاً، يرجى الانتظار لحظة والمحاولة مجدداً', 'warning');
+                return false;
+            }
+
             const payload = sanitizeForFirebase({
                 products: data.products || [],
                 transactions: data.transactions || [],
@@ -1485,33 +1473,22 @@
                 lastSender: CLIENT_SESSION_ID
             });
 
-            const promises = [];
             if (rtdbStateRef) {
-                promises.push(set(rtdbStateRef, payload));
-            }
-            if (stateDocRef) {
-                promises.push(setDoc(stateDocRef, payload));
-            }
-
-            if (promises.length > 0) {
                 updateCloudStatus('syncing', 'جاري البث التلقائي...');
-                Promise.allSettled(promises).then((results) => {
+                set(rtdbStateRef, payload).then(() => {
                     isLocalSaving = false;
-                    const anySuccess = results.some(r => r.status === 'fulfilled');
-                    if (anySuccess) {
-                        updateCloudStatus('connected', 'تم البث لجميع الأجهزة ✓');
-                        setTimeout(() => updateCloudStatus('connected', 'متصل سحابياً (مباشر)'), 1500);
-                    } else {
-                        const firstErr = results.find(r => r.status === 'rejected')?.reason;
-                        const errMsg = firstErr ? (firstErr.code || firstErr.message) : 'Permission Denied';
-                        console.error('Cloud save rejected:', results);
-                        updateCloudStatus(
-                            'error',
-                            'فشل البث السحابي!',
-                            `تم الحفظ على هذا الكمبيوتر فقط، لكن السحابة رفضت الحفظ بسبب: <b>${errMsg}</b>. لن تظهر هذه التعديلات على الأجهزة الأخرى إلا بعد ضبط قواعد Firebase.`
-                        );
-                        showToast('تنبيه: تم الحفظ محلياً فقط، السحابة رفضت رفع البيانات!', 'error');
-                    }
+                    updateCloudStatus('connected', 'تم البث لجميع الأجهزة ✓');
+                    setTimeout(() => updateCloudStatus('connected', 'متصل سحابياً (مباشر)'), 1500);
+                }).catch((firstErr) => {
+                    isLocalSaving = false;
+                    const errMsg = firstErr ? (firstErr.code || firstErr.message) : 'Permission Denied';
+                    console.error('Cloud save rejected:', firstErr);
+                    updateCloudStatus(
+                        'error',
+                        'فشل البث السحابي!',
+                        `تم الحفظ على هذا الكمبيوتر فقط، لكن السحابة رفضت الحفظ بسبب: <b>${errMsg}</b>. لن تظهر هذه التعديلات على الأجهزة الأخرى إلا بعد ضبط قواعد Firebase.`
+                    );
+                    showToast('تنبيه: تم الحفظ محلياً فقط، السحابة رفضت رفع البيانات!', 'error');
                 });
             } else {
                 isLocalSaving = false;
@@ -1854,7 +1831,7 @@
 
             document.getElementById('stat-total-products').textContent = totalProducts.toLocaleString('ar-EG');
             document.getElementById('stat-total-stock').textContent = totalStock.toLocaleString('ar-EG');
-            document.getElementById('stat-total-value').textContent = `${totalValue.toLocaleString('ar-EG')}`;
+            document.getElementById('stat-total-value').textContent = `${totalValue.toLocaleString('ar-EG')} ج.م`;
             const totalTxEl = document.getElementById('stat-total-tx-count');
             if (totalTxEl) totalTxEl.textContent = totalTxCount.toLocaleString('ar-EG');
 
@@ -2108,7 +2085,7 @@
                         <td class="px-4 py-3.5 font-bold text-slate-800">${p.name}</td>
                         <td class="px-4 py-3.5 text-slate-600 text-xs">${p.category}</td>
                         <td class="px-4 py-3.5 text-slate-600 text-xs">${p.unit}</td>
-                        <td class="px-4 py-3.5 font-semibold text-slate-700">${Number(p.price).toLocaleString('ar-EG')}-</td>
+                        <td class="px-4 py-3.5 font-semibold text-slate-700">${Number(p.price).toLocaleString('ar-EG')} ج.م</td>
                         <td class="px-4 py-3.5 font-bold text-amber-700">${p.openingStock.toLocaleString('ar-EG')}</td>
                         <td class="px-4 py-3.5 font-extrabold text-emerald-600">${p.totalIn.toLocaleString('ar-EG')}</td>
                         <td class="px-4 py-3.5 font-extrabold text-rose-600">${p.totalOut.toLocaleString('ar-EG')}</td>
@@ -3518,6 +3495,7 @@
 
                     db.products = restoredProducts;
                     db.transactions = restoredTransactions;
+                    isInitialCloudLoadDone = true;
                     saveDatabase();
                     populateProductSelects();
                     generateAutoRefs();
