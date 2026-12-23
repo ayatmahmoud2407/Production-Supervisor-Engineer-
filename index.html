@@ -63,7 +63,7 @@
                 <div class="w-14 h-14 rounded-2xl bg-white/15 backdrop-blur-sm flex items-center justify-center text-2xl mx-auto shadow-lg">
                     <i class="fa-solid fa-boxes-stacked"></i>
                 </div>
-                <h2 class="text-xl font-extrabold">نظام إدارة مخازن التام</h2>
+                <h2 class="text-xl font-extrabold">FGMS</h2>
                 <p class="text-xs text-blue-200">تسجيل الدخول للوصول إلى قاعدة البيانات السحابية</p>
             </div>
             <form id="login-form" class="p-6 sm:p-7 space-y-4">
@@ -137,6 +137,50 @@
                     <button type="submit" id="product-auth-submit-btn" class="px-5 py-2 rounded-xl text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 transition shadow-sm flex items-center gap-2">
                         <i class="fa-solid fa-check"></i>
                         <span>تأكيد ومتابعة</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- نافذة تعديل حساب مستخدم -->
+    <div id="edit-user-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl max-w-md w-full overflow-hidden fade-in">
+            <div class="p-5 border-b border-slate-100 flex items-center justify-between bg-slate-900 text-white">
+                <h3 class="font-bold text-base flex items-center gap-2">
+                    <i class="fa-solid fa-user-pen text-indigo-400"></i>
+                    <span>تعديل بيانات حساب المستخدم</span>
+                </h3>
+                <button type="button" onclick="closeEditUserModal()" class="text-slate-400 hover:text-white">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <form id="edit-user-form" class="p-6 space-y-4">
+                <input type="hidden" id="edit-user-id">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">الاسم الكامل للمسؤول</label>
+                    <input type="text" id="edit-user-fullname" required placeholder="مثال: أحمد محمود" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">اسم المستخدم (الأكونت / للدخول)</label>
+                    <input type="text" id="edit-user-username" required placeholder="مثال: ahmed" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">كلمة المرور (الباسورد)</label>
+                    <input type="text" id="edit-user-password" required placeholder="أدخل كلمة المرور الجديدة" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">الصلاحية</label>
+                    <select id="edit-user-role" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="staff">موظف (إضافة وصرف فقط)</option>
+                        <option value="admin">مدير رئيسي (كامل الصلاحيات)</option>
+                    </select>
+                </div>
+                <div class="pt-3 flex justify-end gap-3 border-t border-slate-100">
+                    <button type="button" onclick="closeEditUserModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">إلغاء</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 transition shadow-sm flex items-center gap-2">
+                        <i class="fa-solid fa-floppy-disk"></i>
+                        <span>حفظ التعديلات</span>
                     </button>
                 </div>
             </form>
@@ -1595,6 +1639,91 @@
             showToast(`تمت إضافة حساب "${fullName}" وبثه تلقائياً لجميع الأجهزة`);
         });
 
+        window.openEditUserModal = function(userId) {
+            if (!currentUser || currentUser.role !== 'admin') return;
+            const target = (db.users || []).find(u => u.id === userId);
+            if (!target) return;
+
+            document.getElementById('edit-user-id').value = target.id;
+            document.getElementById('edit-user-fullname').value = target.fullName || '';
+            document.getElementById('edit-user-username').value = target.username || '';
+            document.getElementById('edit-user-password').value = target.password || '';
+            document.getElementById('edit-user-role').value = target.role || 'staff';
+
+            const modal = document.getElementById('edit-user-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.closeEditUserModal = function() {
+            const modal = document.getElementById('edit-user-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        document.getElementById('edit-user-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (!currentUser || currentUser.role !== 'admin') return;
+
+            const userId = document.getElementById('edit-user-id').value;
+            const fullName = document.getElementById('edit-user-fullname').value.trim();
+            const username = document.getElementById('edit-user-username').value.trim();
+            const password = document.getElementById('edit-user-password').value.trim();
+            const role = document.getElementById('edit-user-role').value;
+
+            if (!fullName || !username || !password) {
+                showToast('يرجى إدخال جميع بيانات الحساب', 'error');
+                return;
+            }
+
+            const idx = (db.users || []).findIndex(u => u.id === userId);
+            if (idx === -1) return;
+
+            const target = db.users[idx];
+
+            // التحقق من عدم تكرار اسم المستخدم لحساب آخر
+            const duplicate = db.users.some(u => u.id !== userId && u.username.toLowerCase() === username.toLowerCase());
+            if (duplicate) {
+                showToast('اسم المستخدم مسجل لحساب آخر، اختر اسماً مختلفاً!', 'error');
+                return;
+            }
+
+            // التأكد من بقاء مدير رئيسي واحد على الأقل
+            if (target.role === 'admin' && role !== 'admin') {
+                const adminCount = db.users.filter(u => u.role === 'admin').length;
+                if (adminCount <= 1) {
+                    showToast('يجب بقاء مدير رئيسي واحد على الأقل في النظام!', 'error');
+                    return;
+                }
+            }
+
+            db.users[idx] = {
+                ...target,
+                fullName,
+                username,
+                password,
+                role
+            };
+
+            // إذا قام المدير بتعديل حسابه الحالي، تحديث بيانات الجلسة
+            if (currentUser.id === userId || currentUser.username === target.username) {
+                currentUser = {
+                    ...currentUser,
+                    id: userId,
+                    fullName,
+                    username,
+                    role
+                };
+                sessionStorage.setItem('fg_logged_user', JSON.stringify(currentUser));
+                applyRolePermissions();
+            }
+
+            saveDatabase();
+            closeEditUserModal();
+            renderUsersTable();
+            showToast(`تم تعديل حساب "${fullName}" وحفظه وبثه لجميع الأجهزة تلقائياً`);
+        });
+
         function renderUsersTable() {
             const tbody = document.getElementById('users-table-body');
             const badge = document.getElementById('users-count-badge');
@@ -1623,9 +1752,14 @@
                         <td class="px-4 py-3.5 font-mono text-xs text-slate-500">${u.password}</td>
                         <td class="px-4 py-3.5">${roleBadge}</td>
                         <td class="px-4 py-3.5 text-center">
-                            <button onclick="deleteUserAccount('${u.id}')" ${isSelf ? 'disabled' : ''} title="${isSelf ? 'لا يمكنك حذف حسابك الحالي' : 'حذف الحساب'}" class="w-8 h-8 rounded-lg transition ${isSelf ? 'bg-slate-100 text-slate-300 cursor-not-allowed' : 'bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white'}">
-                                <i class="fa-solid fa-trash text-xs"></i>
-                            </button>
+                            <div class="flex items-center justify-center gap-1.5">
+                                <button onclick="openEditUserModal('${u.id}')" title="تعديل الحساب أو كلمة المرور" class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 hover:bg-indigo-600 hover:text-white transition">
+                                    <i class="fa-solid fa-pen-to-square text-xs"></i>
+                                </button>
+                                <button onclick="deleteUserAccount('${u.id}')" ${isSelf ? 'disabled' : ''} title="${isSelf ? 'لا يمكنك حذف حسابك الحالي' : 'حذف الحساب'}" class="w-8 h-8 rounded-lg transition ${isSelf ? 'bg-slate-100 text-slate-300 cursor-not-allowed' : 'bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white'}">
+                                    <i class="fa-solid fa-trash text-xs"></i>
+                                </button>
+                            </div>
                         </td>
                     </tr>
                 `;
@@ -1721,7 +1855,7 @@
             inbound: { title: 'Production Input', subtitle: 'تسجيل استلام منتجات تامة الصنع وإضافتها للأرصدة' },
             outbound: { title: 'Production Output', subtitle: 'صرف منتجات تامة من المخزن للعملاء والفروع' },
             transactions: { title: 'FG Movement Log', subtitle: 'متابعة كافة أذون الإضافة والصرف بالتفصيل' },
-            admins: { title: 'User & Role Management', subtitle: 'إضافة وحذف حسابات الموظفين والمسؤولين وتحديد الصلاحيات' },
+            admins: { title: 'User & Role Management', subtitle: 'إضافة وتعديل وحذف حسابات الموظفين والمسؤولين وتحديد الصلاحيات' },
             backup: { title: 'النسخ الاحتياطي والاستعادة', subtitle: 'المزامنة السحابية المباشرة وتصدير واستعادة بيانات Excel' }
         };
 
