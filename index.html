@@ -2226,7 +2226,7 @@
                     <tr class="hover:bg-slate-50/80 transition">
                         <td class="px-4 py-3.5 font-mono text-xs font-bold text-blue-600">${p.sku}</td>
                         <td class="px-4 py-3.5 font-bold text-slate-800">${p.name}</td>
-                        <td class="px-4 py-3.5 text-xs"><span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-black text-white text-[11px] font-extrabold uppercase tracking-wider whitespace-nowrap min-w-[76px]">${p.category}</span></td>
+                        <td class="px-4 py-3.5 text-slate-600 text-xs">${p.category}</td>
                         <td class="px-4 py-3.5 text-slate-600 text-xs">${p.unit}</td>
                         <td class="px-4 py-3.5 font-semibold text-slate-700">${Number(p.price).toLocaleString('en-US')} </td>
                         <td class="px-4 py-3.5 font-bold text-amber-700">${p.openingStock.toLocaleString('en-US')}</td>
@@ -2697,7 +2697,7 @@
                     <tr class="hover:bg-blue-50/60 transition ${isZero ? 'opacity-60' : 'cursor-pointer'}" ${!isZero ? `onclick="selectProductFromPicker('${p.id}')"` : ''}>
                         <td class="px-3 py-3 font-mono text-xs font-bold text-blue-600">${p.sku}</td>
                         <td class="px-3 py-3 font-bold text-slate-800">${p.name}</td>
-                        <td class="px-3 py-3 text-xs"><span class="inline-flex items-center justify-center px-3 py-1 rounded-full bg-black text-white text-[11px] font-extrabold uppercase tracking-wider whitespace-nowrap min-w-[72px]">${p.category}</span></td>
+                        <td class="px-3 py-3 text-xs text-slate-500">${p.category}</td>
                         <td class="px-3 py-3">${stockBadge}</td>
                         <td class="px-3 py-3 text-center">
                             <button type="button" onclick="event.stopPropagation(); selectProductFromPicker('${p.id}')" ${isZero ? 'disabled' : ''} class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${isZero ? 'bg-slate-200 text-slate-400 cursor-not-allowed' : 'bg-blue-600 hover:bg-blue-700 text-white shadow-sm'}">
