@@ -1972,11 +1972,11 @@
             const totalValue = db.products.reduce((sum, p) => sum + (Number(p.stock) * Number(p.price)), 0);
             const totalTxCount = db.transactions.length;
 
-            document.getElementById('stat-total-products').textContent = totalProducts.toLocaleString('ar-EG');
-            document.getElementById('stat-total-stock').textContent = totalStock.toLocaleString('ar-EG');
-            document.getElementById('stat-total-value').textContent = `${totalValue.toLocaleString('ar-EG')} `;
+            document.getElementById('stat-total-products').textContent = totalProducts.toLocaleString('en-US');
+            document.getElementById('stat-total-stock').textContent = totalStock.toLocaleString('en-US');
+            document.getElementById('stat-total-value').textContent = `${totalValue.toLocaleString('en-US')} `;
             const totalTxEl = document.getElementById('stat-total-tx-count');
-            if (totalTxEl) totalTxEl.textContent = totalTxCount.toLocaleString('ar-EG');
+            if (totalTxEl) totalTxEl.textContent = totalTxCount.toLocaleString('en-US');
 
             const todayStr = getTodayStr();
             const modelSearch = (document.getElementById('dash-model-search')?.value || '').trim().toLowerCase();
@@ -2061,8 +2061,8 @@
                             <tr class="hover:bg-slate-50 transition">
                                 <td class="py-2.5 font-mono font-bold text-blue-600">${m.sku}</td>
                                 <td class="py-2.5 font-bold text-slate-800">${m.name}</td>
-                                <td class="py-2.5 font-extrabold ${m.totalIn > 0 ? 'text-emerald-600' : 'text-slate-400'}">${m.totalIn.toLocaleString('ar-EG')} <span class="text-[10px] font-normal text-slate-400">${m.unit}</span></td>
-                                <td class="py-2.5 font-extrabold ${m.totalOut > 0 ? 'text-rose-600' : 'text-slate-400'}">${m.totalOut.toLocaleString('ar-EG')} <span class="text-[10px] font-normal text-slate-400">${m.unit}</span></td>
+                                <td class="py-2.5 font-extrabold ${m.totalIn > 0 ? 'text-emerald-600' : 'text-slate-400'}">${m.totalIn.toLocaleString('en-US')} <span class="text-[10px] font-normal text-slate-400">${m.unit}</span></td>
+                                <td class="py-2.5 font-extrabold ${m.totalOut > 0 ? 'text-rose-600' : 'text-slate-400'}">${m.totalOut.toLocaleString('en-US')} <span class="text-[10px] font-normal text-slate-400">${m.unit}</span></td>
                             </tr>
                         `;
                     }).join('');
@@ -2071,8 +2071,8 @@
                         statsFoot.innerHTML = `
                             <tr>
                                 <td colspan="2" class="py-2.5 px-2 text-slate-700">الإجمالي (${modelStatsList.length} موديل)</td>
-                                <td class="py-2.5 text-emerald-700">${sumAllIn.toLocaleString('ar-EG')}</td>
-                                <td class="py-2.5 text-rose-700">${sumAllOut.toLocaleString('ar-EG')}</td>
+                                <td class="py-2.5 text-emerald-700">${sumAllIn.toLocaleString('en-US')}</td>
+                                <td class="py-2.5 text-rose-700">${sumAllOut.toLocaleString('en-US')}</td>
                             </tr>
                         `;
                     }
@@ -2226,13 +2226,13 @@
                     <tr class="hover:bg-slate-50/80 transition">
                         <td class="px-4 py-3.5 font-mono text-xs font-bold text-blue-600">${p.sku}</td>
                         <td class="px-4 py-3.5 font-bold text-slate-800">${p.name}</td>
-                        <td class="px-4 py-3.5 text-slate-600 text-xs">${p.category}</td>
+                        <td class="px-4 py-3.5 text-xs"><span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-black text-white text-[11px] font-extrabold uppercase tracking-wider whitespace-nowrap min-w-[76px]">${p.category}</span></td>
                         <td class="px-4 py-3.5 text-slate-600 text-xs">${p.unit}</td>
-                        <td class="px-4 py-3.5 font-semibold text-slate-700">${Number(p.price).toLocaleString('ar-EG')} </td>
-                        <td class="px-4 py-3.5 font-bold text-amber-700">${p.openingStock.toLocaleString('ar-EG')}</td>
-                        <td class="px-4 py-3.5 font-extrabold text-emerald-600">${p.totalIn.toLocaleString('ar-EG')}</td>
-                        <td class="px-4 py-3.5 font-extrabold text-rose-600">${p.totalOut.toLocaleString('ar-EG')}</td>
-                        <td class="px-4 py-3.5 font-extrabold ${isLow ? 'text-rose-600' : 'text-blue-700'}">${stockNum.toLocaleString('ar-EG')}</td>
+                        <td class="px-4 py-3.5 font-semibold text-slate-700">${Number(p.price).toLocaleString('en-US')} </td>
+                        <td class="px-4 py-3.5 font-bold text-amber-700">${p.openingStock.toLocaleString('en-US')}</td>
+                        <td class="px-4 py-3.5 font-extrabold text-emerald-600">${p.totalIn.toLocaleString('en-US')}</td>
+                        <td class="px-4 py-3.5 font-extrabold text-rose-600">${p.totalOut.toLocaleString('en-US')}</td>
+                        <td class="px-4 py-3.5 font-extrabold ${isLow ? 'text-rose-600' : 'text-blue-700'}">${stockNum.toLocaleString('en-US')}</td>
                         <td class="px-4 py-3.5">${statusBadge}</td>
                         <td class="px-4 py-3.5 text-center no-print">
                             <div class="flex items-center justify-center gap-1.5">
@@ -2252,10 +2252,10 @@
                 tfoot.innerHTML = `
                     <tr>
                         <td colspan="5" class="px-4 py-3 text-slate-700">إجمالي الأصناف المعروضة (${filtered.length} صنف)</td>
-                        <td class="px-4 py-3 text-amber-700">${sumOpeningAll.toLocaleString('ar-EG')}</td>
-                        <td class="px-4 py-3 text-emerald-700">${sumInAll.toLocaleString('ar-EG')}</td>
-                        <td class="px-4 py-3 text-rose-700">${sumOutAll.toLocaleString('ar-EG')}</td>
-                        <td class="px-4 py-3 text-blue-700">${sumStockAll.toLocaleString('ar-EG')}</td>
+                        <td class="px-4 py-3 text-amber-700">${sumOpeningAll.toLocaleString('en-US')}</td>
+                        <td class="px-4 py-3 text-emerald-700">${sumInAll.toLocaleString('en-US')}</td>
+                        <td class="px-4 py-3 text-rose-700">${sumOutAll.toLocaleString('en-US')}</td>
+                        <td class="px-4 py-3 text-blue-700">${sumStockAll.toLocaleString('en-US')}</td>
                         <td colspan="2"></td>
                     </tr>
                 `;
@@ -2669,11 +2669,13 @@
         function renderProductPickerTable() {
             const query = document.getElementById('picker-search-input').value.trim().toLowerCase();
             const tbody = document.getElementById('picker-table-body');
-            const filtered = db.products.filter(p =>
-                p.sku.toLowerCase().includes(query) ||
-                p.name.toLowerCase().includes(query) ||
-                p.category.toLowerCase().includes(query)
-            );
+            const filtered = db.products
+                .filter(p =>
+                    p.sku.toLowerCase().includes(query) ||
+                    p.name.toLowerCase().includes(query) ||
+                    p.category.toLowerCase().includes(query)
+                )
+                .sort((a, b) => (Number(b.stock) || 0) - (Number(a.stock) || 0));
 
             document.getElementById('picker-count-label').textContent = `الأصناف المعروضة: ${filtered.length} من ${db.products.length}`;
 
@@ -2695,7 +2697,7 @@
                     <tr class="hover:bg-blue-50/60 transition ${isZero ? 'opacity-60' : 'cursor-pointer'}" ${!isZero ? `onclick="selectProductFromPicker('${p.id}')"` : ''}>
                         <td class="px-3 py-3 font-mono text-xs font-bold text-blue-600">${p.sku}</td>
                         <td class="px-3 py-3 font-bold text-slate-800">${p.name}</td>
-                        <td class="px-3 py-3 text-xs text-slate-500">${p.category}</td>
+                        <td class="px-3 py-3 text-xs"><span class="inline-flex items-center justify-center px-3 py-1 rounded-full bg-black text-white text-[11px] font-extrabold uppercase tracking-wider whitespace-nowrap min-w-[72px]">${p.category}</span></td>
                         <td class="px-3 py-3">${stockBadge}</td>
                         <td class="px-3 py-3 text-center">
                             <button type="button" onclick="event.stopPropagation(); selectProductFromPicker('${p.id}')" ${isZero ? 'disabled' : ''} class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${isZero ? 'bg-slate-200 text-slate-400 cursor-not-allowed' : 'bg-blue-600 hover:bg-blue-700 text-white shadow-sm'}">
@@ -3029,18 +3031,18 @@
             const inStatEl = document.getElementById('tx-stat-inbound');
             const outStatEl = document.getElementById('tx-stat-outbound');
             const netStatEl = document.getElementById('tx-stat-net');
-            if (inStatEl) inStatEl.textContent = totalInQty.toLocaleString('ar-EG');
-            if (outStatEl) outStatEl.textContent = totalOutQty.toLocaleString('ar-EG');
+            if (inStatEl) inStatEl.textContent = totalInQty.toLocaleString('en-US');
+            if (outStatEl) outStatEl.textContent = totalOutQty.toLocaleString('en-US');
             if (netStatEl) {
-                netStatEl.textContent = (netQty > 0 ? '+' : '') + netQty.toLocaleString('ar-EG');
+                netStatEl.textContent = (netQty > 0 ? '+' : '') + netQty.toLocaleString('en-US');
                 netStatEl.className = `text-xl font-extrabold mt-1 ${netQty >= 0 ? 'text-blue-600' : 'text-rose-600'}`;
             }
             const inCountEl = document.getElementById('tx-stat-in-count');
             const outCountEl = document.getElementById('tx-stat-out-count');
             const totalCountEl = document.getElementById('tx-stat-total-count');
-            if (inCountEl) inCountEl.textContent = `${inCount.toLocaleString('ar-EG')} إذن إضافة`;
-            if (outCountEl) outCountEl.textContent = `${outCount.toLocaleString('ar-EG')} إذن صرف`;
-            if (totalCountEl) totalCountEl.textContent = filtered.length.toLocaleString('ar-EG');
+            if (inCountEl) inCountEl.textContent = `${inCount.toLocaleString('en-US')} إذن إضافة`;
+            if (outCountEl) outCountEl.textContent = `${outCount.toLocaleString('en-US')} إذن صرف`;
+            if (totalCountEl) totalCountEl.textContent = filtered.length.toLocaleString('en-US');
 
             const totalItems = filtered.length;
             const totalPages = Math.max(1, Math.ceil(totalItems / TX_PAGE_SIZE));
@@ -3058,7 +3060,7 @@
             if (pageInfoEl) {
                 pageInfoEl.textContent = totalItems === 0
                     ? 'لا توجد حركات للعرض'
-                    : `عرض ${(startIdx + 1).toLocaleString('ar-EG')} إلى ${endIdx.toLocaleString('ar-EG')} من أصل ${totalItems.toLocaleString('ar-EG')} حركة`;
+                    : `عرض ${(startIdx + 1).toLocaleString('en-US')} إلى ${endIdx.toLocaleString('en-US')} من أصل ${totalItems.toLocaleString('en-US')} حركة`;
             }
             if (pageIndEl) pageIndEl.textContent = `صفحة ${txCurrentPage} من ${totalPages}`;
             if (prevBtn) prevBtn.disabled = txCurrentPage <= 1;
@@ -3517,7 +3519,7 @@
         function formatTimestampArabic(ts) {
             if (!ts || isNaN(ts)) return 'لم يتم بعد';
             const d = new Date(Number(ts));
-            return d.toLocaleString('ar-EG', {
+            return d.toLocaleString('ar-EG-u-nu-latn', {
                 year: 'numeric',
                 month: 'short',
                 day: 'numeric',
@@ -3689,7 +3691,7 @@
         // ==========================================
         window.addEventListener('DOMContentLoaded', () => {
             const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
-            document.getElementById('current-date').textContent = new Date().toLocaleDateString('ar-EG', options);
+            document.getElementById('current-date').textContent = new Date().toLocaleDateString('ar-EG-u-nu-latn', options);
 
             const todayStr = getTodayStr();
             const dashFromEl = document.getElementById('dash-date-from');
